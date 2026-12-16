@@ -73,6 +73,14 @@ class Audio {
       noise(this.brownBuf, 'lowpass', 180, 0.7, 0.6);
     } else if (kind === 'deep') {
       noise(this.brownBuf, 'lowpass', 140, 0.7, 1.1);
+    } else if (kind === 'foundry') {
+      noise(this.brownBuf, 'lowpass', 110, 0.7, 0.75);
+      noise(this.noiseBuf, 'bandpass', 3200, 0.8, 0.018);
+      const o = c.createOscillator(); o.frequency.value = 50; const g = c.createGain(); g.gain.value = 0.035; o.connect(g).connect(out); o.start(); nodes.push(o);
+      const o2 = c.createOscillator(); o2.frequency.value = 100.6; const g2 = c.createGain(); g2.gain.value = 0.012; o2.connect(g2).connect(out); o2.start(); nodes.push(o2);
+      // distant machinery: a clank or a hiss every few seconds
+      const iv = setInterval(() => { const r = Math.random(); if (r < 0.35) this.thud?.(0.25); else if (r < 0.55) this.creak?.(); }, 2300);
+      stopFns.push(() => clearInterval(iv));
     } else if (kind === 'hum') {
       noise(this.brownBuf, 'lowpass', 120, 0.7, 0.6);
       const o = c.createOscillator(); o.frequency.value = 55; const g = c.createGain(); g.gain.value = 0.05; o.connect(g).connect(out); o.start(); nodes.push(o);
@@ -153,6 +161,12 @@ class Audio {
   clicks(n = 9) { for (let i = 0; i < n; i++) this._tone(2600 + Math.random() * 900, 'square', 0.012, 0.035, null, 0.6, i * (0.045 - i * 0.0025)); }
   whistle(f = 1400, far = false) { const v = far ? 0.018 : 0.05; this._tone(f, 'sine', 0.42, v, f * 1.9, 0.8); this._tone(f * 1.9, 'sine', 0.3, v * 0.7, f * 1.2, 0.8, 0.42); }
   blow() { this._burst(0.5, 900, 0.5, 0.4, 'bandpass', 300); this._burst(0.7, 260, 0.7, 0.25, 'lowpass', 120); }
+  // machine sounds for the foundry
+  servo() { const f = 200 + Math.random() * 60; this._tone(f, 'sawtooth', 0.18, 0.018, f * 1.6, 0.1); }
+  hiss(v = 0.22) { this._burst(0.5, 5200, 0.6, v, 'highpass', 2400); }
+  clank(v = 1) { [340, 517, 731, 1120].forEach((f, i) => this._tone(f * (0.97 + Math.random() * 0.06), 'triangle', 0.5 - i * 0.08, 0.09 * v, null, 0.45)); this._burst(0.08, 1800, 1, 0.3 * v, 'bandpass', 600); }
+  powerUp() { this._tone(70, 'sawtooth', 0.9, 0.05, 260, 0.3); this._tone(140, 'sine', 0.9, 0.08, 520, 0.4); }
+  scan() { this._tone(1500, 'sine', 0.55, 0.07, 420, 0.6); this._tone(3000, 'sine', 0.12, 0.03, null, 0.6, 0.02); }
   beep(f = 880) { this._tone(f, 'square', 0.07, 0.03, null, 0.1); }
 }
 

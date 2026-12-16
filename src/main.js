@@ -260,7 +260,7 @@ addEventListener('keydown', e => {
 });
 document.addEventListener('pointerlockchange', () => {
   const locked = !!document.pointerLockElement;
-  if (!locked && wasLocked && level?.state === 'play') pause();
+  if (!locked && wasLocked && level?.state === 'play' && !level.hacking) pause();
   wasLocked = locked;
 });
 // hint to click when mouse steering is on but the pointer isn't locked

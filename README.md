@@ -50,7 +50,8 @@ assets/models/    creature models
 
 ## Credits
 
-- Sea creature models by [Quaternius](https://quaternius.com), released under CC0.
+- Sea creatures, the three mechs and the people in the drawing office are by [Quaternius](https://quaternius.com)
+  (Ultimate Sea Creatures, Animated Mech Pack, Modular Men and Women), all CC0.
 - Lizard, capuchin and tamarin from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
   by kayquer, CC0. They ship unrigged; `src/core/rig.js` builds a skeleton for them when the level loads.
 - [three.js](https://threejs.org), MIT licence.

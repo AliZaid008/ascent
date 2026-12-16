@@ -284,3 +284,58 @@ ul.gifts li.none::before { display: none; }
 .strike.hot .fill { background: linear-gradient(90deg, var(--amber-2), var(--amber)); }
 .strike .crack { margin-top: 8px; height: 4px; background: rgba(8, 14, 16, .5); transform: skewX(-18deg); }
 .strike .crack i { display: block; height: 100%; background: var(--coral); transform-origin: left; transform: scaleX(0); transition: transform .25s var(--ease); }
+
+/* ---------- hacking panel ---------- */
+#hack { position: fixed; right: 28px; top: 50%; z-index: 26; width: min(620px, 46vw); transform: translate(calc(100% + 60px), -50%); transition: transform .6s var(--ease-io); pointer-events: none; }
+#hack.on { transform: translate(0, -50%); pointer-events: auto; }
+.hk-frame { position: relative; background: #0d1719; border-top: 3px solid var(--amber); padding: 18px 22px 16px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
+.hk-frame::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(243, 237, 226, .035) 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, rgba(243, 237, 226, .035) 23px 24px); }
+#hack header { position: relative; display: flex; align-items: baseline; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+#hack header b { font-family: var(--display); font-weight: 900; font-size: 30px; text-transform: uppercase; letter-spacing: .04em; line-height: 1; }
+#hk-kind { color: var(--amber); }
+#hk-step { margin-left: auto; }
+#hack footer { position: relative; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); line-height: 2; letter-spacing: .08em; text-transform: none; font-size: 11.5px; }
+.hk-body { position: relative; display: grid; place-items: center; min-height: 200px; }
+#hack.done .hk-frame { animation: hkdone .65s var(--ease); }
+#hack.fail .hk-frame { border-top-color: var(--coral); }
+@keyframes hkdone { 0% { background: #0d1719; } 30% { background: #2a2210; } 100% { background: #0d1719; } }
+
+/* route grid */
+.rt { --s: min(64px, calc(38vw / var(--w))); position: relative; padding: 0 22px; }
+.rt-grid { display: grid; grid-template-columns: repeat(var(--w), var(--s)); grid-auto-rows: var(--s); gap: 3px; }
+.rt-t { position: relative; background: #132124; transition: background .25s; }
+.rt-t:hover { background: #1b2c2f; }
+.rt-t:active svg { transform: rotate(var(--r)) scale(.9); }
+.rt-t svg { width: 100%; height: 100%; display: block; transform: rotate(var(--r)); transition: transform .28s var(--ease); }
+.rt-t .w { fill: none; stroke: #2c3e41; stroke-width: 18; stroke-linecap: square; }
+.rt-t .f { fill: none; stroke: #6d7f80; stroke-width: 6; stroke-linecap: square; transition: stroke .25s; }
+.rt-t .n { fill: #6d7f80; transition: fill .25s; }
+.rt-t.on .w { stroke: #4a3412; }
+.rt-t.on .f { stroke: var(--amber); }
+.rt-t.on .n { fill: var(--amber); }
+.rt-t.cur::after { content: ''; position: absolute; inset: 2px; border: 1px solid var(--paper); pointer-events: none; }
+.rt-src, .rt-sink { position: absolute; top: calc(var(--y) * (var(--s) + 3px) + var(--s) / 2 - 9px); width: 18px; height: 18px; background: #2c3e41; transition: background .3s, box-shadow .3s; }
+.rt-src { left: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.rt-sink { right: 0; clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.rt-src.on, .rt-sink.on { background: var(--amber); }
+
+/* logic circuit */
+.gt { width: 100%; max-height: 52vh; overflow: visible; font-family: var(--mono); }
+.gw { fill: none; stroke: #2f4245; stroke-width: 3; transition: stroke .25s; }
+.gw.on { stroke: var(--amber); }
+.gg rect { fill: #132124; stroke: #3c5053; stroke-width: 1.5; transition: fill .25s, stroke .25s; }
+.gg text { fill: var(--paper-2); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-anchor: middle; }
+.gg.on rect { stroke: var(--amber); fill: #231c0e; }
+.gl circle { fill: #132124; stroke: #3c5053; stroke-width: 2; transition: fill .3s, stroke .3s; }
+.gl .core { fill: #3c5053; stroke: none; }
+.gl.on circle { stroke: var(--amber); }
+.gl.on .core { fill: var(--amber); }
+.gs { cursor: pointer; }
+.gs rect { fill: #132124; stroke: #4a5e61; stroke-width: 1.5; transition: fill .25s, stroke .25s; }
+.gs circle { fill: var(--paper-2); transition: cx .3s var(--ease), fill .25s; }
+.gs text { fill: var(--dim); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.gs:hover rect { stroke: var(--paper); }
+.gs.on rect { fill: #3a2b10; stroke: var(--amber); }
+.gs.on circle { fill: var(--amber); }

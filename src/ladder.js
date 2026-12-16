@@ -8,7 +8,7 @@ export const LADDER = [
     text: 'Swing through the rainforest roof with real momentum, crack nuts with stones and use sticks to reach what your hands cannot.' },
   { id: 'dolphin', name: 'Dolphin', place: 'The Deep', move: 'Echolocation', gift: 'Echo', load: () => import('./levels/deep.js').then(m => m.Deep),
     text: 'Back to the sea with a bigger brain. Navigate black water by sound alone, guide your pod and watch your breath.' },
-  { id: 'robot', name: 'Robot', place: 'The Foundry', move: 'Hack', gift: 'Logic', load: null,
+  { id: 'robot', name: 'Robot', place: 'The Foundry', move: 'Hack', gift: 'Logic', load: () => import('./levels/foundry.js').then(m => m.Foundry),
     text: 'Pure reasoning in a steel body. Hack doors, solve logic locks, and find out who built you.' },
   { id: 'human', name: 'Human', place: 'The City', move: 'Cooperate', gift: 'Understanding', load: null,
     text: 'The one thing the machines could not do. Bring every gift together and win by working with people, not over them.' },

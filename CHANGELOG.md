@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0
+- Form 05, the Foundry: wake up in a dark hall, scan for the three power junctions and hack them to bring the lights
+  back, slip past the sentries on the production line to open three security gates, then climb to the drawing office
+  and find out who built you.
+- Hacking: power routing puzzles (turn tiles until the current reaches every sink) and logic locks (flip input switches
+  until the right lamps light). Faster solves score more.
+- Sentries walk patrol routes with a visible field of view. Hold C to cloak, dash past the presses on the forging line,
+  ride the conveyors. Getting seen reboots you at the last gate.
+- Five memory logs from the night shift are hidden around the plant.
+- Leaving a hack no longer pauses the game when the mouse lock drops.
+
 ## 0.5.0
 - Form 04, the Deep: leap through the light and drive a bait ball up for the pod, find three lost calves in a dark
   trench by echolocation and bring them up to breathe, then lead the pod out through a silted bay ahead of a trawl net.
