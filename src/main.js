@@ -88,6 +88,7 @@ function showTitle() {
   title.player.size = 1; title.player.obj.scale.setScalar(1);
   title.score = 0; title.elapsed = 0; title.combo = 1;
   engine.setView(title);
+  if (audio.ctx) { audio.ambience('water'); audio.music(98); }
   engine.grade.uniforms.uHurt.value = 0;
   ui.cine(false);
   refreshTitle();
@@ -173,12 +174,12 @@ async function openIntro(i) {
   levelIndex = i;
   const f = LADDER[i];
   const Cls = await f.load();
-  const meta = Cls === title.constructor ? title.meta : null;
+  const meta = Cls.meta || title.meta;
   $('intro-num').textContent = numStr(i);
   $('intro-place').textContent = f.place;
   $('intro-title').textContent = f.name;
   $('intro-text').textContent = f.text;
-  $('intro-controls').innerHTML = ui.keys((meta || title.meta).controls);
+  $('intro-controls').innerHTML = ui.keys(meta.controls);
   const gifts = settings.get('gifts');
   $('intro-gifts').innerHTML = gifts.length ? gifts.map(g => `<li>${g}</li>`).join('') : '<li class="none">Nothing yet. Every form you clear leaves you one gift.</li>';
   ui.only('intro');
@@ -200,6 +201,8 @@ async function enter(i, chapter = 0) {
     engine.setView(level);
     ui.fade(false);
   }
+  audio.ambience(level.ambience || 'water');
+  audio.music(level.musicRoot || 98);
   level.score = 0; level.elapsed = 0; level.combo = 1;
   level.hudScore();
   ui.hud.setForm(numStr(i));
@@ -213,7 +216,7 @@ async function enter(i, chapter = 0) {
 async function startChapter(ch) {
   checkpoint = { score: level.score, elapsed: level.elapsed, chapter: ch };
   await level.start(ch);
-  const ab = level.dashUnlocked ? [{ id: 'dash', key: 'Shift', name: 'Dash' }] : [];
+  const ab = level.abilityList ? level.abilityList() : level.dashUnlocked ? [{ id: 'dash', key: 'Shift', name: 'Dash' }] : [];
   ui.hud.abilities(ab);
 }
 

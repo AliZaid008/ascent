@@ -1,0 +1,174 @@
+import * as THREE from 'three';
+
+// The land animals come as single static meshes. This gives them a skeleton:
+// bones are placed by hand per species, and every vertex is bound to the bone
+// the species' classifier picks for it, optionally blended with its parent.
+//
+// spec = {
+//   bones: [{ name, parent, at: [x, y, z] }],   // model space, parents first
+//   pick(p) -> name | [[name, w], [name, w]]    // p is a Vector3 in model space
+// }
+export function autoRig(root, spec) {
+  const srcs = [];
+  root.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) srcs.push(o); });
+  if (!srcs.length) throw new Error('autoRig: no mesh');
+
+  const index = {}, bones = {};
+  spec.bones.forEach((b, i) => {
+    const bone = new THREE.Bone(); bone.name = b.name;
+    bone.userData.at = new THREE.Vector3(...b.at);
+    index[b.name] = i; bones[b.name] = bone;
+  });
+  spec.bones.forEach(b => {
+    const bone = bones[b.name];
+    if (b.parent) { bones[b.parent].add(bone); bone.position.copy(bone.userData.at).sub(bones[b.parent].userData.at); }
+    else bone.position.copy(bone.userData.at);
+    bone.userData.rest = bone.position.clone();
+  });
+  const list = spec.bones.map(b => bones[b.name]);
+
+  // every part of the model shares one skeleton; the first one carries the bones
+  let first = null;
+  const p = new THREE.Vector3();
+  srcs[0].updateMatrix();
+  const toFirst = srcs[0].matrix.clone().invert();
+  for (const src of srcs) {
+    const geo = src.geometry.clone();
+    const pos = geo.attributes.position;
+    // parts can carry their own offset, weights are picked in the model's space
+    src.updateMatrix();
+    const si = new Uint16Array(pos.count * 4), sw = new Float32Array(pos.count * 4);
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(src.matrix).applyMatrix4(toFirst);
+      let r = spec.pick(p);
+      if (typeof r === 'string') r = [[r, 1]];
+      let tot = 0; r.forEach(x => tot += x[1]);
+      r.slice(0, 4).forEach(([n, w], k) => { si[i * 4 + k] = index[n] ?? 0; sw[i * 4 + k] = w / tot; });
+    }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    const mesh = new THREE.SkinnedMesh(geo, src.material);
+    mesh.castShadow = src.castShadow; mesh.frustumCulled = false;
+    mesh.position.copy(src.position); mesh.quaternion.copy(src.quaternion); mesh.scale.copy(src.scale);
+    src.parent.add(mesh);
+    src.parent.remove(src);
+    if (!first) { first = mesh; spec.bones.filter(b => !b.parent).forEach(b => mesh.add(bones[b.name])); }
+    mesh.userData.part = true;
+    mesh.__bindLater = true;
+  }
+  root.updateMatrixWorld(true);
+  const skeleton = new THREE.Skeleton(list);
+  root.traverse(o => { if (o.__bindLater) { delete o.__bindLater; o.bind(skeleton, o.matrixWorld); } });
+  return { mesh: first, bones };
+}
+
+// soft split between two bones along one axis, for joints that shouldn't crease
+export function blend(a, b, t) {
+  t = Math.min(1, Math.max(0, t));
+  return t <= 0 ? a : t >= 1 ? b : [[a, 1 - t], [b, t]];
+}
+
+// ---------- species ----------
+
+// calango (kit-fauna): head toward -z, body centre slightly off x=0, tail curls to -x
+const LZ = 0.02;
+export const lizardRig = {
+  bones: [
+    { name: 'hips', at: [LZ, 0.035, -0.25] },
+    { name: 'chest', parent: 'hips', at: [LZ, 0.04, -0.38] },
+    { name: 'head', parent: 'chest', at: [LZ, 0.045, -0.45] },
+    { name: 'tail1', parent: 'hips', at: [LZ, 0.025, -0.15] },
+    { name: 'tail2', parent: 'tail1', at: [0.01, 0.015, 0.0] },
+    { name: 'tail3', parent: 'tail2', at: [-0.01, 0.01, 0.15] },
+    { name: 'tail4', parent: 'tail3', at: [-0.04, 0.005, 0.3] },
+    { name: 'flL', parent: 'chest', at: [LZ + 0.03, 0.03, -0.42] },
+    { name: 'flR', parent: 'chest', at: [LZ - 0.03, 0.03, -0.42] },
+    { name: 'blL', parent: 'hips', at: [LZ + 0.03, 0.03, -0.25] },
+    { name: 'blR', parent: 'hips', at: [LZ - 0.03, 0.03, -0.25] },
+  ],
+  pick(p) {
+    const dx = p.x - LZ, side = dx > 0 ? 'L' : 'R';
+    if (Math.abs(dx) > 0.03 && p.z > -0.49 && p.z < -0.36 && p.y < 0.055) return 'fl' + side;
+    if (Math.abs(dx) > 0.03 && p.z > -0.33 && p.z < -0.18 && p.y < 0.055) return 'bl' + side;
+    if (p.z < -0.455) return 'head';
+    if (p.z < -0.4) return blend('chest', 'head', (-0.4 - p.z) / 0.055);
+    if (p.z < -0.3) return blend('hips', 'chest', (-0.3 - p.z) / 0.1);
+    if (p.z < -0.15) return blend('tail1', 'hips', (-0.15 - p.z) / 0.1);
+    if (p.z < 0.0) return blend('tail2', 'tail1', -p.z / 0.15);
+    if (p.z < 0.15) return blend('tail3', 'tail2', (0.15 - p.z) / 0.15);
+    return blend('tail4', 'tail3', (0.3 - p.z) / 0.15);
+  },
+};
+
+// macaco-prego (kit-fauna): head toward -z, standing on all fours, tail behind
+export const monkeyRig = {
+  bones: [
+    { name: 'hips', at: [0, 0.26, 0.05] },
+    { name: 'spine', parent: 'hips', at: [0, 0.28, -0.12] },
+    { name: 'chest', parent: 'spine', at: [0, 0.3, -0.3] },
+    { name: 'head', parent: 'chest', at: [0, 0.31, -0.39] },
+    { name: 'armL', parent: 'chest', at: [0.06, 0.26, -0.32] },
+    { name: 'foreL', parent: 'armL', at: [0.06, 0.12, -0.32] },
+    { name: 'armR', parent: 'chest', at: [-0.06, 0.26, -0.32] },
+    { name: 'foreR', parent: 'armR', at: [-0.06, 0.12, -0.32] },
+    { name: 'legL', parent: 'hips', at: [0.06, 0.22, 0.06] },
+    { name: 'shinL', parent: 'legL', at: [0.06, 0.1, 0.06] },
+    { name: 'legR', parent: 'hips', at: [-0.06, 0.22, 0.06] },
+    { name: 'shinR', parent: 'legR', at: [-0.06, 0.1, 0.06] },
+    { name: 'tail1', parent: 'hips', at: [0, 0.27, 0.17] },
+    { name: 'tail2', parent: 'tail1', at: [0, 0.26, 0.3] },
+    { name: 'tail3', parent: 'tail2', at: [0, 0.18, 0.4] },
+  ],
+  pick(p) {
+    const side = p.x > 0 ? 'L' : 'R';
+    if (p.z < -0.37 && p.y > 0.22) return 'head';
+    if (p.z > -0.38 && p.z < -0.24 && p.y < 0.24) return p.y < 0.13 ? blend('fore' + side, 'arm' + side, (p.y - 0.1) / 0.06) : 'arm' + side;
+    if (p.z > -0.03 && p.z < 0.16 && p.y < 0.22) return p.y < 0.11 ? blend('shin' + side, 'leg' + side, (p.y - 0.08) / 0.06) : 'leg' + side;
+    if (p.z > 0.17) return p.z < 0.3 ? blend('tail1', 'tail2', (p.z - 0.22) / 0.08) : p.z < 0.38 ? 'tail2' : 'tail3';
+    if (p.z < -0.24) return blend('spine', 'chest', (-0.18 - p.z) / 0.1);
+    return blend('hips', 'spine', (-p.z + 0.02) / 0.14);
+  },
+};
+
+// ---------- procedural motion ----------
+const S = Math.sin, C = Math.cos;
+
+// sprawling lizard run. ph advances with distance travelled, k is 0 (still) to 1 (full run)
+export function lizardPose(b, ph, k, t, opts = {}) {
+  const w = S(ph);
+  b.hips.rotation.set(0, w * 0.22 * k, 0);
+  b.chest.rotation.set(0, -w * 0.3 * k, 0);
+  b.head.rotation.set(-(opts.look ?? 0) + S(t * 1.7) * 0.03 * (1 - k), w * 0.22 * k + (opts.turn ?? 0) * 0.4, 0);
+  const idle = (1 - k) * 0.15;
+  ['tail1', 'tail2', 'tail3', 'tail4'].forEach((n, i) => b[n].rotation.set(0, S(ph - i * 0.9) * 0.28 * k + S(t * 0.9 - i * 0.7) * idle - (opts.turn ?? 0) * 0.25, 0));
+  const leg = (n, sgn, phase) => {
+    const s = S(phase), c = C(phase);
+    b[n].rotation.set(0, s * 0.75 * k * sgn, Math.max(0, c) * 0.55 * k * sgn);
+  };
+  leg('flL', 1, ph); leg('blR', -1, ph); leg('flR', -1, ph + Math.PI); leg('blL', 1, ph + Math.PI);
+}
+
+// four-legged monkey walk, or the hanging and swinging pose when opts.hang > 0
+export function monkeyPose(b, ph, k, t, opts = {}) {
+  const hang = opts.hang ?? 0, reach = opts.reach ?? 0;
+  const s = S(ph), c = C(ph);
+  b.hips.rotation.set(S(ph * 2) * 0.03 * k, 0, 0);
+  b.spine.rotation.set(-hang * 0.15, s * 0.06 * k, 0);
+  b.chest.rotation.set(0, -s * 0.08 * k, 0);
+  b.head.rotation.set((opts.look ?? 0) + hang * 0.6, (opts.turn ?? 0) * 0.5 + S(t * 0.7) * 0.1 * (1 - k), 0);
+  const walkArm = side => { const p = side === 'L' ? ph : ph + Math.PI; return [S(p) * 0.6 * k, Math.max(0, -S(p)) * 0.6 * k]; };
+  for (const side of ['L', 'R']) {
+    const [a0, f0] = walkArm(side);
+    // hanging: arm straight overhead; one arm can reach forward for the next grip
+    const up = side === 'L' ? 1 : 1 - reach * 0.6;
+    const ha = 2.6 * up + (side === 'R' ? reach * 0.5 : 0);
+    b['arm' + side].rotation.set(a0 * (1 - hang) + ha * hang, 0, (side === 'L' ? -1 : 1) * 0.15 * hang);
+    b['fore' + side].rotation.set(f0 * (1 - hang) - 0.2 * hang, 0, 0);
+    const p = side === 'L' ? ph + Math.PI : ph;
+    b['leg' + side].rotation.set(S(p) * 0.55 * k * (1 - hang) + hang * (0.5 + S(t * 3 + (side === 'L' ? 0 : 1)) * 0.15 + (opts.swing ?? 0) * 0.5), 0, 0);
+    b['shin' + side].rotation.set(-Math.max(0, S(p)) * 0.6 * k * (1 - hang) - hang * 0.4, 0, 0);
+  }
+  b.tail1.rotation.set(0.2 + hang * 0.8, S(t * 1.3) * 0.2, 0);
+  b.tail2.rotation.set(-0.2 + hang * 0.3, S(t * 1.3 - 0.8) * 0.25, 0);
+  b.tail3.rotation.set(0.3, S(t * 1.3 - 1.6) * 0.3, 0);
+}
