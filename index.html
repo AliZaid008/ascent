@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascent</title>
+<meta name="description" content="A 3D browser game about climbing the intelligence ladder. Swim, hide, swing, listen, reason and cooperate your way up from a reef nursery.">
+<meta name="theme-color" content="#0b1316">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="bars" aria-hidden="true"><i class="top"></i><i class="bot"></i></div>
+<div id="fade" aria-hidden="true"></div>
+<div id="pops" aria-hidden="true"></div>
+
+<!-- Boot -->
+<section id="boot" class="screen on">
+  <div class="boot-inner">
+    <div class="boot-mark">ASCENT</div>
+    <div class="boot-line"><i></i></div>
+    <div class="boot-note mono">Loading the reef</div>
+  </div>
+</section>
+
+<!-- Title -->
+<section id="title" class="screen">
+  <div class="title-shade"></div>
+  <div class="title-left">
+    <div class="kicker mono"><b>EP. 01</b> An intelligence ladder</div>
+    <h1 class="logo" aria-label="Ascent"><span>A</span><span>S</span><span>C</span><span>E</span><span>N</span><span>T</span></h1>
+    <p class="tagline">Start as a fish. Climb to the mind that built the machines.</p>
+    <nav class="menu" id="menu">
+      <button class="mi" id="btn-begin"><em>01</em><span id="begin-label">Play</span><small id="begin-sub">The Reef</small></button>
+      <button class="mi" data-go="forms"><em>02</em><span>The Ladder</span><small id="ladder-sub">Choose a form</small></button>
+      <button class="mi" data-go="settings"><em>03</em><span>Settings</span><small>Graphics, sound, controls</small></button>
+    </nav>
+  </div>
+  <div class="title-right">
+    <div class="rank">
+      <div class="mono dim">Forms cleared</div>
+      <div class="rank-num" id="rank-num">0<i>/6</i></div>
+      <div class="rank-bar" id="rank-bar"></div>
+      <div class="mono dim" id="rank-score">Best total 0</div>
+    </div>
+  </div>
+  <div class="title-foot mono"><span>Headphones on</span><span class="sep"></span><span>WASD + Mouse</span><span class="sep"></span><span id="build-tag">v0.1</span></div>
+</section>
+
+<!-- Ladder -->
+<section id="forms" class="screen">
+  <div class="title-shade strong"></div>
+  <header class="topbar">
+    <button class="back" data-go="title"><kbd>Esc</kbd> Back</button>
+    <div class="topbar-title">The Ladder</div>
+    <div class="mono dim" id="forms-count"></div>
+  </header>
+  <div class="ladder-wrap">
+    <ol id="ladder"></ol>
+    <aside class="preview">
+      <div class="pv-num" id="pv-num">01</div>
+      <div class="pv-place mono" id="pv-place">The Reef</div>
+      <div class="pv-name" id="pv-name">Fish</div>
+      <p class="pv-text" id="pv-text"></p>
+      <div class="pv-meta">
+        <div><span class="mono dim">Signature move</span><b id="pv-move"></b></div>
+        <div><span class="mono dim">Gift you keep</span><b id="pv-gift"></b></div>
+        <div><span class="mono dim">Best</span><b id="pv-best">—</b></div>
+      </div>
+      <button class="cta" id="pv-play"><span>Play</span><i></i></button>
+    </aside>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="screen">
+  <div class="title-shade strong"></div>
+  <header class="topbar">
+    <button class="back" data-go="back"><kbd>Esc</kbd> Back</button>
+    <div class="topbar-title">Settings</div>
+    <span></span>
+  </header>
+  <div class="settings-body">
+    <div class="set-row">
+      <em>01</em>
+      <div><b>Graphics</b><p class="dim">Low runs smoothly on laptops without a graphics card. Auto drops to low by itself if the frame rate dips.</p></div>
+      <div class="seg" data-key="quality"><button data-v="auto">Auto</button><button data-v="low">Low</button><button data-v="high">High</button></div>
+    </div>
+    <div class="set-row">
+      <em>02</em>
+      <div><b>Mouse steering</b><p class="dim">Locks the pointer while you play so the mouse turns the camera.</p></div>
+      <div class="seg" data-key="mouselook"><button data-v="on">On</button><button data-v="off">Off</button></div>
+    </div>
+    <div class="set-row">
+      <em>03</em>
+      <div><b>Sound</b><p class="dim">Ambience, music and effects.</p></div>
+      <div class="seg" data-key="sound"><button data-v="on">On</button><button data-v="off">Off</button></div>
+    </div>
+    <div class="set-row">
+      <em>04</em>
+      <div><b>Progress</b><p class="dim">Saved in this browser only.</p></div>
+      <button class="cta small ghost" id="btn-reset"><span>Start over</span><i></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- HUD -->
+<section id="hud" class="screen">
+  <div class="hud-tl">
+    <div class="chip"><b id="hud-form">01</b><span id="hud-chapter">Hatchling</span></div>
+    <div class="hud-obj" id="hud-obj"></div>
+    <div class="hud-ticks" id="hud-ticks"></div>
+  </div>
+  <div class="hud-tr">
+    <div class="score" id="hud-score">0</div>
+    <div class="combo" id="hud-combo"></div>
+    <div class="mono dim time"><span id="hud-time">00:00</span> · Esc pause</div>
+  </div>
+  <div class="hud-bl">
+    <div class="bar-row"><span class="mono" id="hud-vlabel">Vitality</span><div class="meter" id="hud-vital"><i></i></div></div>
+    <div class="bar-row"><span class="mono" id="hud-m2label"></span><div class="meter alt" id="hud-m2"><i></i></div></div>
+  </div>
+  <div class="hud-br" id="hud-abilities"></div>
+  <div class="hud-prompt" id="hud-prompt"></div>
+  <div class="hud-alert" id="hud-alert"></div>
+  <div class="hud-toast" id="hud-toast"></div>
+</section>
+
+<!-- Chapter card -->
+<section id="card" class="screen">
+  <div class="card-inner">
+    <div class="card-num" id="card-num">I</div>
+    <div class="card-title" id="card-title"></div>
+    <div class="card-text" id="card-text"></div>
+  </div>
+</section>
+
+<!-- Level intro -->
+<section id="intro" class="screen">
+  <div class="title-shade strong"></div>
+  <div class="intro-inner">
+    <div class="intro-num" id="intro-num">01</div>
+    <div class="intro-place mono" id="intro-place">The Reef</div>
+    <h2 id="intro-title">Fish</h2>
+    <p id="intro-text"></p>
+    <div class="intro-cols">
+      <div><div class="mono dim">Controls</div><ul class="keys" id="intro-controls"></ul></div>
+      <div><div class="mono dim">Gifts you carry</div><ul class="gifts" id="intro-gifts"></ul></div>
+    </div>
+    <button class="cta" id="intro-go"><span>Dive in</span><i></i></button>
+  </div>
+</section>
+
+<!-- Pause -->
+<section id="pause" class="screen">
+  <div class="title-shade strong"></div>
+  <div class="pause-inner">
+    <div class="mono dim">Paused</div>
+    <h2 id="pause-title">The Reef</h2>
+    <nav class="menu small">
+      <button class="mi" id="p-resume"><em>01</em><span>Resume</span></button>
+      <button class="mi" id="p-restart"><em>02</em><span>Restart chapter</span></button>
+      <button class="mi" data-go="settings"><em>03</em><span>Settings</span></button>
+      <button class="mi" id="p-forms"><em>04</em><span>Quit to ladder</span></button>
+    </nav>
+    <ul class="keys" id="pause-keys"></ul>
+  </div>
+</section>
+
+<!-- Level end -->
+<section id="end" class="screen">
+  <div class="title-shade strong"></div>
+  <div class="end-inner">
+    <div class="end-kicker mono" id="end-kicker">Form cleared</div>
+    <h2 id="end-title"></h2>
+    <div class="stars" id="end-stars"><i></i><i></i><i></i></div>
+    <div class="end-stats" id="end-stats"></div>
+    <div class="end-gift" id="end-gift"></div>
+    <div class="end-cta">
+      <button class="cta" id="end-next"><span>Transform</span><i></i></button>
+      <button class="cta ghost" id="end-replay"><span>Replay</span><i></i></button>
+      <button class="cta ghost" id="end-forms"><span>Ladder</span><i></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- Failure -->
+<section id="fail" class="screen">
+  <div class="title-shade red"></div>
+  <div class="end-inner">
+    <div class="end-kicker mono">Down</div>
+    <h2 id="fail-title">Eaten</h2>
+    <p id="fail-text"></p>
+    <div class="end-cta">
+      <button class="cta" id="fail-retry"><span>Retry chapter</span><i></i></button>
+      <button class="cta ghost" id="fail-forms"><span>Ladder</span><i></i></button>
+    </div>
+    <div class="mono dim hint">Press <kbd>R</kbd> to retry</div>
+  </div>
+</section>
+
+<!-- Transformation caption -->
+<section id="morph" class="screen">
+  <div class="morph-cap">
+    <div class="mono" id="morph-from"></div>
+    <div class="morph-word" id="morph-word"></div>
+  </div>
+</section>
+
+<div id="grain" aria-hidden="true"></div>
+<div id="lock-hint" class="mono">Click to steer with the mouse</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
