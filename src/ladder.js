@@ -4,7 +4,7 @@ export const LADDER = [
     text: 'Hatch in a coral nursery, grow strong on plankton, slip past a hunting shark to save your brood, then ride the great current to the shallows.' },
   { id: 'lizard', name: 'Lizard', place: 'The Dunes', move: 'Camouflage', gift: 'Camouflage', load: () => import('./levels/dunes.js').then(m => m.Dunes),
     text: 'Out of the water and into the heat. Climb sun-baked rock, keep your body warm enough to move, and vanish against the stone when the hawk circles.' },
-  { id: 'monkey', name: 'Monkey', place: 'The Canopy', move: 'Swing', gift: 'Tools', load: null,
+  { id: 'monkey', name: 'Monkey', place: 'The Canopy', move: 'Swing', gift: 'Tools', load: () => import('./levels/canopy.js').then(m => m.Canopy),
     text: 'Swing through the rainforest roof with real momentum, crack nuts with stones and use sticks to reach what your hands cannot.' },
   { id: 'dolphin', name: 'Dolphin', place: 'The Deep', move: 'Echolocation', gift: 'Echo', load: null,
     text: 'Back to the sea with a bigger brain. Navigate black water by sound alone, guide your pod and watch your breath.' },

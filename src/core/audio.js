@@ -67,6 +67,10 @@ class Audio {
       noise(this.brownBuf, 'lowpass', 220, 0.7, 0.45);
       const iv = setInterval(() => { if (Math.random() < 0.7) this.bird(); }, 1100);
       stopFns.push(() => clearInterval(iv));
+    } else if (kind === 'storm') {
+      noise(this.noiseBuf, 'highpass', 1800, 0.5, 0.22);
+      noise(this.noiseBuf, 'bandpass', 700, 0.4, 0.16);
+      noise(this.brownBuf, 'lowpass', 180, 0.7, 0.6);
     } else if (kind === 'deep') {
       noise(this.brownBuf, 'lowpass', 140, 0.7, 1.1);
     } else if (kind === 'hum') {
@@ -139,6 +143,12 @@ class Audio {
   step() { this._burst(0.08, 900 + Math.random() * 400, 1.2, 0.08, 'bandpass'); }
   grab() { this._burst(0.12, 500, 1.5, 0.25, 'bandpass'); this._tone(220, 'triangle', 0.1, 0.06, 160, 0.1); }
   ping() { this._tone(2200, 'sine', 0.9, 0.08, 1800, 0.9); }
+  crack() { this._burst(0.09, 2400, 2, 0.5, 'bandpass', 900); this._burst(0.25, 500, 0.8, 0.3, 'lowpass', 150); this._tone(180, 'triangle', 0.12, 0.12, 90, 0.2); }
+  thud() { this._tone(90, 'sine', 0.3, 0.3, 45, 0.15); this._burst(0.15, 300, 1, 0.25, 'lowpass', 90); }
+  thunder() { this._burst(3.2, 220, 0.4, 0.55, 'lowpass', 50); this._tone(42, 'sine', 2.4, 0.2, 30, 0.9); }
+  creak() { const f = 160 + Math.random() * 90; this._tone(f, 'sawtooth', 0.35, 0.015, f * 0.8, 0.4); }
+  squeak() { const f = 1800 + Math.random() * 600; this._tone(f, 'sine', 0.08, 0.05, f * 1.4, 0.2); this._tone(f * 1.2, 'sine', 0.1, 0.04, f * 0.9, 0.2, 0.09); }
+  hoot() { [0, 0.18, 0.34].forEach((d, i) => this._tone(420 + i * 90, 'sine', 0.16, 0.06, 560 + i * 120, 0.5, d)); }
   beep(f = 880) { this._tone(f, 'square', 0.07, 0.03, null, 0.1); }
 }
 

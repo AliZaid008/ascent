@@ -16,8 +16,8 @@ python3 -m http.server 8000
 
 then go to `http://localhost:8000`.
 
-**Controls:** mouse to steer (click the game to lock the pointer), W/S to swim, Space and C for up and down,
-Shift or E to dash, Esc to pause, R to restart after a fail.
+**Controls:** mouse to look and steer (click the game to lock the pointer), Esc to pause, R to restart after a fail.
+Each form has its own keys, shown on the card before it starts and in the pause menu.
 
 If it stutters, open Settings and switch Quality to Low. Auto mode drops to Low by itself when the frame rate falls.
 
@@ -50,7 +50,9 @@ assets/models/    creature models
 
 ## Credits
 
-- Creature models by [Quaternius](https://quaternius.com), released under CC0.
+- Sea creature models by [Quaternius](https://quaternius.com), released under CC0.
+- Lizard, capuchin and tamarin from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
+  by kayquer, CC0. They ship unrigged; `src/core/rig.js` builds a skeleton for them when the level loads.
 - [three.js](https://threejs.org), MIT licence.
 - Fonts from Google Fonts: Big Shoulders Display, Inter Tight, JetBrains Mono.
 
