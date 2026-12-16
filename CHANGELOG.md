@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+- Clearing a form now plays a short change scene before the next one: the old body breaks into light, the Spark takes it in, and the next body is built back out of it. Any key or click skips it.
+- The new body stays on screen behind the next form's intro card.
+
 ## 0.3.0
 - Form 03, the Canopy: swing on vines across the treetops to a great fig, crack palm nuts on an anvil stone while a
   tamarin tries to steal them, then cross a storm on dead branches and tangled vines.

@@ -6,6 +6,7 @@ import { input } from './core/input.js';
 import { settings } from './core/settings.js';
 import { fmtTime, shared } from './core/util.js';
 import { LADDER } from './ladder.js';
+import { Morph } from './world/morph.js';
 
 const params = new URLSearchParams(location.search);
 if (['low', 'high', 'auto'].includes(params.get('q'))) settings.set('quality', params.get('q'));
@@ -18,6 +19,8 @@ let levelIndex = 0;
 let screenBeforeSettings = 'title';
 let checkpoint = { score: 0, elapsed: 0 };
 let wasLocked = false;
+let morph = null;     // the change scene, kept behind the next intro
+function dropMorph() { morph?.dispose(); morph = null; }
 
 const numStr = i => String(i + 1).padStart(2, '0');
 const romans = ['I', 'II', 'III', 'IV', 'V'];
@@ -83,6 +86,7 @@ function nextPlayable() {
 function showTitle() {
   input.enabled = false;
   if (level && level !== title) { level.dispose(); level = null; }
+  dropMorph();
   title.state = 'attract'; title.setVisibility(0);
   title.plankton.forEach(p => { p.alive = true; p.g.visible = true; });
   title.player.size = 1; title.player.obj.scale.setScalar(1);
@@ -191,7 +195,7 @@ async function enter(i, chapter = 0) {
   const f = LADDER[i];
   ui.show('intro', false);
   if (settings.get('mouselook') === 'on') engine.canvas.requestPointerLock?.();
-  if (f.id === 'fish') level = title;
+  if (f.id === 'fish') { if (morph) { engine.setView(title); dropMorph(); } level = title; }
   else {
     await ui.fade(true);
     const Cls = await f.load();
@@ -199,6 +203,7 @@ async function enter(i, chapter = 0) {
     await level.build();
     wire(level);
     engine.setView(level);
+    dropMorph();
     ui.fade(false);
   }
   audio.ambience(level.ambience || 'water');
@@ -316,10 +321,22 @@ async function complete() {
 }
 $('end-replay').onclick = () => { ui.show('end', false); enter(levelIndex); };
 $('end-forms').onclick = () => { showTitle(); showForms(); };
-$('end-next').onclick = () => {
-  const next = LADDER[levelIndex + 1];
-  if (next?.load) openIntro(levelIndex + 1);
-  else { showTitle(); showForms(); }
+$('end-next').onclick = async () => {
+  const from = LADDER[levelIndex], next = LADDER[levelIndex + 1];
+  if (!next?.load) { showTitle(); showForms(); return; }
+  input.enabled = false;
+  ui.show('end', false);
+  await ui.fade(true);
+  try {
+    const m = new Morph(engine);
+    await m.build(from.id, next.id);
+    engine.setView(m);
+    if (level && level !== title) { level.dispose(); level = null; }
+    dropMorph(); morph = m;
+    ui.fade(false);
+    await m.play(() => ui.card(`${numStr(levelIndex)} / ${numStr(levelIndex + 1)}`, next.name, `${from.name} leaves you ${from.gift}.`, 2600));
+  } catch (e) { console.warn('change scene failed', e); ui.fade(false); }
+  openIntro(levelIndex + 1);
 };
 
 boot();
