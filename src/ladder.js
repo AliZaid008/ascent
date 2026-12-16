@@ -6,7 +6,7 @@ export const LADDER = [
     text: 'Out of the water and into the heat. Climb sun-baked rock, keep your body warm enough to move, and vanish against the stone when the hawk circles.' },
   { id: 'monkey', name: 'Monkey', place: 'The Canopy', move: 'Swing', gift: 'Tools', load: () => import('./levels/canopy.js').then(m => m.Canopy),
     text: 'Swing through the rainforest roof with real momentum, crack nuts with stones and use sticks to reach what your hands cannot.' },
-  { id: 'dolphin', name: 'Dolphin', place: 'The Deep', move: 'Echolocation', gift: 'Echo', load: null,
+  { id: 'dolphin', name: 'Dolphin', place: 'The Deep', move: 'Echolocation', gift: 'Echo', load: () => import('./levels/deep.js').then(m => m.Deep),
     text: 'Back to the sea with a bigger brain. Navigate black water by sound alone, guide your pod and watch your breath.' },
   { id: 'robot', name: 'Robot', place: 'The Foundry', move: 'Hack', gift: 'Logic', load: null,
     text: 'Pure reasoning in a steel body. Hack doors, solve logic locks, and find out who built you.' },

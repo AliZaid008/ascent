@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+- Form 04, the Deep: leap through the light and drive a bait ball up for the pod, find three lost calves in a dark
+  trench by echolocation and bring them up to breathe, then lead the pod out through a silted bay ahead of a trawl net.
+- Echolocation: each click sweeps a band of light over the rocks and nets and leaves a fading after-image. Calves
+  answer your clicks; the gates in the bay only show once you've heard them.
+- Breath runs out faster the deeper you go. Breaking the surface at speed throws you into the air, and you can spin.
+- Open sky with a horizon and clouds for the moments you are above the water.
+
 ## 0.4.0
 - Clearing a form now plays a short change scene before the next one: the old body breaks into light, the Spark takes it in, and the next body is built back out of it. Any key or click skips it.
 - The new body stays on screen behind the next form's intro card.

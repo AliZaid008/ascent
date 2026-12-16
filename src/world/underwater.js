@@ -23,17 +23,48 @@ export function waterDome(top = '#9fe3e6', horizon = '#1f7f8f', bottom = '#06263
   return mesh;
 }
 
+// Open sky for the moments you are above the water: hazy horizon, sun, a band of cloud.
+export function skyDome(zenith = '#4d97c2', horizon = '#e4eee9', sunDir = new THREE.Vector3(0.25, 0.5, -0.8)) {
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { uZen: { value: new THREE.Color(zenith) }, uHor: { value: new THREE.Color(horizon) }, uSun: { value: sunDir.clone().normalize() }, uTime: shared.uTime },
+    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w * 0.9999; }`,
+    fragmentShader: `uniform vec3 uZen, uHor, uSun; uniform float uTime; varying vec3 vDir;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+        return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * n(p); p *= 2.03; a *= 0.5; } return s; }
+      void main(){
+        float y = max(vDir.y, 0.0);
+        vec3 c = mix(uHor, uZen, pow(y, 0.55));
+        float sd = max(dot(vDir, uSun), 0.0);
+        c += vec3(1.0, 0.86, 0.62) * (pow(sd, 6.0) * 0.25 + pow(sd, 90.0) * 0.6) + vec3(1.0, 0.97, 0.9) * smoothstep(0.9985, 0.9993, sd) * 2.0;
+        vec2 cp = vDir.xz / (vDir.y + 0.12) * 1.6 + vec2(uTime * 0.01, 0.0);
+        float cl = smoothstep(0.52, 0.85, fbm(cp)) * smoothstep(0.0, 0.12, vDir.y) * (1.0 - smoothstep(0.35, 0.8, vDir.y));
+        vec3 cloudC = mix(vec3(0.96, 0.95, 0.92), vec3(1.0, 0.9, 0.75), pow(sd, 4.0));
+        c = mix(c, cloudC, cl * 0.85);
+        c = mix(c, uHor * 0.92, smoothstep(0.02, -0.06, vDir.y));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(880, 32, 16), m);
+  mesh.renderOrder = -10; mesh.frustumCulled = false; mesh.visible = false;
+  return mesh;
+}
+
 // The water surface seen from below: rippled, bright, with Snell's window brightness.
 export function waterSurface(y = 30, size = 1400) {
   const m = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uDeep: { value: new THREE.Color('#2a8f9c') }, uBright: { value: new THREE.Color('#e9fbf4') } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uAbove: { value: 0 }, uDeep: { value: new THREE.Color('#2a8f9c') }, uBright: { value: new THREE.Color('#e9fbf4') } }]),
     vertexShader: `#include <fog_pars_vertex>
       varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
       #include <fog_vertex>
       }`,
     fragmentShader: `#include <fog_pars_fragment>
-      uniform float uTime; uniform vec3 uDeep, uBright; varying vec3 vW;
+      uniform float uTime, uAbove; uniform vec3 uDeep, uBright; varying vec3 vW;
       float w(vec2 p){ return sin(p.x*0.21+uTime*0.9)*0.5 + sin(p.y*0.17-uTime*0.7)*0.5 + sin((p.x+p.y)*0.37+uTime*1.3)*0.25 + sin((p.x-p.y)*0.53-uTime*1.1)*0.18; }
       void main(){
         vec2 p = vW.xz;
@@ -42,8 +73,10 @@ export function waterSurface(y = 30, size = 1400) {
         vec3 v = normalize(cameraPosition - vW);
         float window = pow(clamp(dot(n, v), 0.0, 1.0), 2.4);
         float spark = pow(max(0.0, w(p * 2.3) - 0.9), 3.0) * 1.6;
-        vec3 c = mix(uDeep, uBright, window) + spark;
-        gl_FragColor = vec4(c, 0.92);
+        // from above, the water reflects more of the sky the flatter you look across it
+        float k = mix(window, pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0), uAbove);
+        vec3 c = mix(uDeep, uBright, k) + spark;
+        gl_FragColor = vec4(c, mix(0.92, 0.97, uAbove));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>

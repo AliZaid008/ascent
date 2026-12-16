@@ -149,6 +149,10 @@ class Audio {
   creak() { const f = 160 + Math.random() * 90; this._tone(f, 'sawtooth', 0.35, 0.015, f * 0.8, 0.4); }
   squeak() { const f = 1800 + Math.random() * 600; this._tone(f, 'sine', 0.08, 0.05, f * 1.4, 0.2); this._tone(f * 1.2, 'sine', 0.1, 0.04, f * 0.9, 0.2, 0.09); }
   hoot() { [0, 0.18, 0.34].forEach((d, i) => this._tone(420 + i * 90, 'sine', 0.16, 0.06, 560 + i * 120, 0.5, d)); }
+  // dolphin sounds: a train of sonar clicks, a whistle, a breath at the surface
+  clicks(n = 9) { for (let i = 0; i < n; i++) this._tone(2600 + Math.random() * 900, 'square', 0.012, 0.035, null, 0.6, i * (0.045 - i * 0.0025)); }
+  whistle(f = 1400, far = false) { const v = far ? 0.018 : 0.05; this._tone(f, 'sine', 0.42, v, f * 1.9, 0.8); this._tone(f * 1.9, 'sine', 0.3, v * 0.7, f * 1.2, 0.8, 0.42); }
+  blow() { this._burst(0.5, 900, 0.5, 0.4, 'bandpass', 300); this._burst(0.7, 260, 0.7, 0.25, 'lowpass', 120); }
   beep(f = 880) { this._tone(f, 'square', 0.07, 0.03, null, 0.1); }
 }
 
