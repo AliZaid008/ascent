@@ -95,7 +95,7 @@ export class Beach extends Level {
         col.set([c.r, c.g, c.b], i * 3);
       }
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      const m = new THREE.Mesh(g, addCaustics(addRipples(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 })), { strength: 0.6, surface: SEA }));
+      const m = new THREE.Mesh(g, addCaustics(addRipples(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 })), { strength: 0.6, surface: SEA, maxY: SEA + 0.2 }));
       m.receiveShadow = true; S.add(m); return m;
     };
     this.sand = ground(-130, 130, -150, 150, hi ? 200 : 120, hi ? 260 : 150);
@@ -1280,7 +1280,7 @@ function makeOcean(hi) {
           float prof = dz > 0.0 ? exp(-dz*dz / mix(6.0, 0.9, c.z)) : exp(-dz*dz / 14.0);
           h += c.y * prof;
           foam += c.z * smoothstep(-5.0, 0.0, dz) * smoothstep(1.4, 0.0, dz) * c.y;
-          foam += c.z * smoothstep(-14.0, -2.0, dz) * smoothstep(0.0, -5.0, dz) * 0.35 * c.y;
+          foam += c.z * smoothstep(-14.0, -2.0, dz) * smoothstep(0.0, -5.0, dz) * 0.2 * c.y;
         }
         return h * smoothstep(-0.2, 0.7, dep);
       }
@@ -1317,7 +1317,8 @@ function makeOcean(hi) {
         float swash = smoothstep(0.15, 0.85, sin(uTime * 1.1 + vW.x * 0.08 + vDepth * 9.0));
         float shore = smoothstep(0.3, 0.02, vDepth) * (0.3 + 0.7 * swash);
         float foam = clamp(vFoam * 1.3 + shore, 0.0, 1.0);
-        foam = smoothstep(0.42, 0.85, foam * (0.5 + lace * 0.9));
+        // broken into streaks and patches by the lace, so a wave leaves a pattern on the water and not a white sheet
+        foam = smoothstep(0.45, 0.9, foam * (0.2 + lace * 1.15));
         vec3 foamC = mix(uSky * 0.5 + vec3(0.5), vec3(0.9), 0.6) + uSunCol * 0.06;
         c = mix(c, foamC, foam * 0.9);
         float a = mix(0.45, 0.96, smoothstep(0.0, 2.2, vDepth));

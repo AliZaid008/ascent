@@ -238,8 +238,8 @@ export class River extends Level {
 
     // ---------- the den, the slide and the logs ----------
     {
-      const mudM = new THREE.MeshStandardMaterial({ color: '#5a412b', roughness: 0.55, metalness: 0.0 });
-      const mound = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#634b34', roughness: 0.95 }));
+      const mudM = new THREE.MeshStandardMaterial({ color: '#76563a', roughness: 0.6, metalness: 0.0 });
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7a5e42', roughness: 0.95 }));
       mound.scale.set(1.3, 0.75, 0.9); mound.position.set(DEN.x - 0.4, 0.6, DEN.z + 3.4); mound.receiveShadow = true; mound.castShadow = hi; S.add(mound);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24), new THREE.MeshBasicMaterial({ color: '#0b0705' }));
       hole.scale.set(1.2, 0.75, 1); hole.position.set(DEN.x - 0.3, 1.25, DEN.z + 0.9); hole.rotation.x = -0.25; S.add(hole);

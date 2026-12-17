@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.6
+- The Beach, the Run: the hatching night looked like an overcast afternoon. The underwater light pattern was also
+  being drawn on the dry sand, so the whole beach glowed. It now stays below the waterline, and the night is a
+  dark, moonlit blue.
+- The Beach, the Surf: breaking waves leave streaks and patches of foam instead of a flat white sheet.
+- The River, the Hunt: the mud of the holt is a warmer, lighter brown, so the pups are easy to pick out.
+
 ## 0.17.5
 - The Reef, the Current: big white blocks sometimes filled the canyon ahead of you. A shader on the bubble rings
   could produce invalid colour values, which the glow pass spread into squares. The same fault is fixed in four
