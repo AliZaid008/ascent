@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.16
+- Phone-width windows: the ladder list gets its own scrolling band above the preview (four forms in view instead of one), the top bar no longer runs into the cleared count, and the title footer wraps instead of running off the edge.
+
 ## 0.17.15
 - Turtle shoreline: thin water over the sand fades out instead of ending in a hard polygon edge, the sand at the waterline is darker and wet with a ragged rim of froth, and the surf floor stays under water a few metres out.
 

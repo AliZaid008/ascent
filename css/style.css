@@ -281,6 +281,16 @@ ul.gifts li.none::before { display: none; }
   .title-right { display: none; }
   .mi span { font-size: 32px; }
 }
+@media (max-width: 600px) {
+  /* phone width: the ladder list gets its own scrolling band above the preview */
+  .topbar { grid-template-columns: auto 1fr auto; gap: 12px; padding: 20px 20px; }
+  .topbar-title { font-size: 20px; letter-spacing: .12em; justify-self: center; }
+  #forms-count { font-size: 10px; text-align: right; }
+  .ladder-wrap { inset: 80px 20px 24px; grid-template-rows: 38vh auto; gap: 20px; }
+  .mi small { display: none; }
+  .title-foot { right: 28px; flex-wrap: wrap; gap: 6px 12px; bottom: 22px; }
+  .title-foot .sep { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } }
 
 /* stone strike: hold to lift, let go inside the window */
