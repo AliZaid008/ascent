@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0
+- Form 07, the Night Wood: you are a young spectacled owl in a winter forest. Follow your mother from oak to oak,
+  wait for her to land before you do, and catch the moths that hatch over the clearing. Wake the crows' roost and
+  they mob you out of the sky.
+- In the snow, hold Q to listen. Every rustle under the drifts throws a ring on the surface; land near, listen
+  until the mark settles, then drop on it. A fox hunts the same meadow by ear, and if it takes six voles first you
+  go hungry. Land with E or flare with S when you are low.
+- In the storm you carry food back to the nest while gusts throw you sideways and an eagle owl patrols the ridge.
+  Feed both owlets and the wood turns to spring.
+- Sound now pans left and right, so you can hear which side a rustle is on.
+
 ## 0.11.0
 - Form 06, the Beach: you are a green turtle hatchling. Dig out of the nest under the moon and crawl for the water.
   Tap Space on the beat of your flippers for a lunge; too early and you flounder. Ghost crabs come out of their

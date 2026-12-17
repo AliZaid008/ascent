@@ -14,7 +14,7 @@ export const LADDER = [
     text: 'Dig for grubs under dry scrub, tunnel out of a fire line and roll into a ball when something bigger comes sniffing.' },
   { id: 'turtle', name: 'Sea Turtle', place: 'The Beach', move: 'Sense the field', gift: 'Bearing', load: L('./levels/beach.js', 'Beach'),
     text: 'Hatch under the sand, run the beach to the surf before the gulls, then cross open ocean by feeling the earth itself.' },
-  { id: 'owl', name: 'Owl', place: 'The Night Wood', move: 'Silent flight', gift: 'Hearing',
+  { id: 'owl', name: 'Owl', place: 'The Night Wood', move: 'Silent flight', gift: 'Hearing', load: L('./levels/wood.js', 'Wood'),
     text: 'Fly without a sound. Hunt by ear alone in the dark wood, and keep the nest fed through a long winter night.' },
   { id: 'rat', name: 'Rat', place: 'The Granary', move: 'Memory', gift: 'Memory',
     text: 'Learn the maze of the old granary, remember where the traps are, and outthink the farmer who keeps moving them.' },

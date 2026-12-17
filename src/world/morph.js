@@ -13,6 +13,7 @@ const MODELS = {
   lizard: { name: 'calango_vanzoi' },
   armadillo: { name: 'tatu_bola' },
   turtle: { name: 'tartaruga_verde' },
+  owl: { name: 'murucututu' },
   monkey: { name: 'macaco_prego' },
   dolphin: { name: 'Dolphin', rotY: Math.PI / 2 },
 };

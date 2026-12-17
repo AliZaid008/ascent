@@ -431,3 +431,37 @@ export function turtlePose(b, t, o = {}) {
     b['rf' + s].rotation.set(0, sg * (-S(p) * 0.45 * crawl + 0.25 * swim + stroke * 0.2), sg * S(ph + 1) * 0.25 * swim);
   }
 }
+
+// Murucututu (kit-fauna): a perched owl, face toward -z, feet on a branch at
+// y 0.33. The kit draws the wings folded into the body; the flying wings are
+// separate meshes, so the rig only needs the head (which turns a long way),
+// the tail and the feet.
+export const owlRig = {
+  bones: [
+    { name: 'body', at: [0, 0.5, 0] },
+    { name: 'head', parent: 'body', at: [0, 0.7, -0.03] },
+    { name: 'tail', parent: 'body', at: [0, 0.4, 0.1] },
+    { name: 'feet', parent: 'body', at: [0, 0.47, -0.1] },
+  ],
+  pick(p, mat) {
+    if (mat.includes('pardo_escuro')) return 'tail';
+    if (mat === 'bege' || mat.includes('madeira')) return 'feet';
+    if (mat === 'olho' || mat.includes('amarelo') || mat.includes('bico')) return 'head';
+    if (p.y > 0.64) return p.y > 0.72 ? 'head' : blend('body', 'head', (p.y - 0.64) / 0.08);
+    if (p.z > 0.07 && p.y < 0.42) return 'tail';
+    return 'body';
+  },
+};
+
+// o.fly 0..1 from perched to flying, o.turn head yaw (an owl's goes past 180°),
+// o.tilt head roll, o.talons 0..1 feet thrown forward for a strike, o.bob idle
+export function owlPose(b, t, o = {}) {
+  const fly = o.fly ?? 0, talons = o.talons ?? 0, perch = 1 - fly;
+  b.body.rotation.set(0, 0, 0);
+  // flying, the whole body is pitched forward by the caller; the head comes back up to look ahead
+  b.head.rotation.set(fly * 1.2 + (o.look ?? 0) + S(t * 0.9) * 0.03 * perch, (o.turn ?? 0), (o.tilt ?? 0) + S(t * 0.5) * 0.05 * perch);
+  b.head.position.y = b.head.userData.rest.y + S(t * 1.7) * 0.004 * perch;
+  b.tail.rotation.set(-0.5 * fly + S(t * 2.3) * 0.04 * fly - talons * 0.3, 0, (o.bank ?? 0) * 0.4);
+  b.feet.rotation.set(fly * (-1.1 + talons * 2.1), 0, 0);
+  b.feet.position.z = b.feet.userData.rest.z - talons * 0.08;
+}

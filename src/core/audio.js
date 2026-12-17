@@ -128,6 +128,15 @@ class Audio {
       this._surf = { rum: rum.f, wash: wash.f };
       const iv = setInterval(() => { const r = Math.random(); if (this._surfUnder > 0.5) { if (r < 0.4) this.bubble(0.03); } else if (this.night) { if (r < 0.55) this.insect(); } else if (r < 0.3) this.gull(); }, 1400);
       stopFns.push(() => { clearInterval(iv); this._surf = null; });
+    } else if (kind === 'snow') {
+      // winter wood: wind through bare branches that rises and falls, the odd creak,
+      // another owl a long way off. windLevel() drives it for the storm
+      const w = noise(this.noiseBuf, 'bandpass', 420, 0.45, 0.16);
+      const lfo = c.createOscillator(); const lg = c.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.08; lfo.connect(lg).connect(w.g.gain); lfo.start(); nodes.push(lfo);
+      noise(this.brownBuf, 'lowpass', 120, 0.7, 0.35);
+      this._wind = { g: w.g, f: w.f, k: 0 };
+      const iv = setInterval(() => { const r = Math.random(); if (r < 0.25) this.creak(); else if (r < 0.33) this.hoot(); }, 2600);
+      stopFns.push(() => { clearInterval(iv); this._wind = null; });
     } else if (kind === 'hum') {
       noise(this.brownBuf, 'lowpass', 120, 0.7, 0.6);
       const o = c.createOscillator(); o.frequency.value = 55; const g = c.createGain(); g.gain.value = 0.05; o.connect(g).connect(out); o.start(); nodes.push(o);
@@ -163,23 +172,30 @@ class Audio {
   }
 
   _env(node, t, a, peak, d) { node.gain.setValueAtTime(0.0001, t); node.gain.exponentialRampToValueAtTime(peak, t + a); node.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
-  _tone(freq, type, dur, vol, slideTo, wet = 0.3, delay = 0) {
+  // a send panned left or right, for sounds the player has to place by ear
+  _pan(pan) {
+    if (!pan || !this.ctx.createStereoPanner) return this.master;
+    const p = this.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(this.master);
+    setTimeout(() => p.disconnect(), 4000);
+    return p;
+  }
+  _tone(freq, type, dur, vol, slideTo, wet = 0.3, delay = 0, dest = null) {
     if (!this.ctx) return;
     const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
     this._env(g, t, 0.005, vol, dur);
-    o.connect(g); g.connect(this.master);
+    o.connect(g); g.connect(dest || this.master);
     if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(this.verbIn); }
     o.start(t); o.stop(t + dur + 0.05);
   }
-  _burst(dur, freq, q, vol, type = 'bandpass', slide) {
+  _burst(dur, freq, q, vol, type = 'bandpass', slide, dest = null, delay = 0) {
     if (!this.ctx) return;
-    const c = this.ctx, t = c.currentTime, s = this._src(this.noiseBuf, false), f = c.createBiquadFilter(), g = c.createGain();
+    const c = this.ctx, t = c.currentTime + delay, s = this._src(this.noiseBuf, false), f = c.createBiquadFilter(), g = c.createGain();
     f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
     if (slide) f.frequency.exponentialRampToValueAtTime(slide, t + dur);
     this._env(g, t, 0.01, vol, dur);
-    s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05);
+    s.connect(f).connect(g).connect(dest || this.master); s.start(t, Math.random() * 2); s.stop(t + dur + 0.05);
   }
 
   ui() { this._tone(880, 'sine', 0.08, 0.05, 1200, 0.1); }
@@ -232,6 +248,23 @@ class Audio {
   roll() { this._tone(120, 'sine', 0.25, 0.12, 80, 0.2); this._burst(0.2, 400, 1, 0.12, 'lowpass', 160); }
   gull() { const f = 900 + Math.random() * 500; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) this._tone(f, 'triangle', 0.22, 0.018, f * 1.45, 0.5, i * 0.26); }
   surfUnder(k) { const s = this._surf; if (!s || !this.ctx) return; k = k > 0.5 ? 1 : 0; if (this._surfUnder === k) return; this._surfUnder = k; const t = this.ctx.currentTime; s.rum.frequency.setTargetAtTime(k ? 120 : 260, t, 0.2); s.wash.frequency.setTargetAtTime(k ? 300 : 1100, t, 0.2); }
+  // the night wood: wingbeats, something small moving under the snow, crows, owlets begging
+  flap(v = 1) { this._burst(0.2, 420, 0.8, 0.16 * v, 'lowpass', 120); this._burst(0.12, 2200, 0.6, 0.025 * v, 'highpass'); }
+  rustle(pan = 0, v = 1) {
+    if (!this.ctx) return;
+    const d = this._pan(pan);
+    for (let i = 0; i < 3; i++) this._burst(0.06 + Math.random() * 0.04, 3600 + Math.random() * 1800, 1.4, 0.05 * v, 'bandpass', 2200, d, i * (0.07 + Math.random() * 0.05));
+    this._tone(5200 + Math.random() * 900, 'sine', 0.05, 0.006 * v, null, 0.1, 0.12, d);
+  }
+  caw(pan = 0, v = 1) {
+    if (!this.ctx) return;
+    const d = this._pan(pan), n = 2 + (Math.random() * 2 | 0), f = 520 + Math.random() * 120;
+    for (let i = 0; i < n; i++) { this._tone(f, 'sawtooth', 0.2, 0.03 * v, f * 0.72, 0.4, i * 0.27, d); this._burst(0.18, 1100, 1.5, 0.06 * v, 'bandpass', 700, d, i * 0.27); }
+  }
+  owlet(pan = 0, v = 1) { if (!this.ctx) return; const d = this._pan(pan); this._burst(0.55, 5400, 3, 0.05 * v, 'bandpass', 4300, d); this._burst(0.4, 5800, 4, 0.03 * v, 'bandpass', 5000, d, 0.7); }
+  plunge() { this._burst(0.4, 1900, 0.5, 0.32, 'highpass', 500); this._burst(0.25, 500, 0.8, 0.25, 'lowpass', 120); this._tone(95, 'sine', 0.25, 0.2, 50, 0.2); }
+  bigHoot(pan = 0, v = 1) { if (!this.ctx) return; const d = this._pan(pan); [0, 0.32, 0.62, 0.8].forEach((dl, i) => this._tone(150 - i * 6, 'sine', i === 0 ? 0.45 : 0.22, 0.09 * v, 132 - i * 5, 0.8, dl, d)); }
+  windLevel(k) { const w = this._wind; if (!w || !this.ctx) return; k = Math.max(0, Math.min(1.5, k)); if (Math.abs(k - w.k) < 0.03) return; w.k = k; const t = this.ctx.currentTime; w.g.gain.setTargetAtTime(0.12 + k * 0.42, t, 0.5); w.f.frequency.setTargetAtTime(380 + k * 420, t, 0.6); }
   beep(f = 880) { this._tone(f, 'square', 0.07, 0.03, null, 0.1); }
 }
 
