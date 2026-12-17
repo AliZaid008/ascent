@@ -53,7 +53,9 @@ export const ui = {
     this.cine(true);
     this.show('card');
     audio.chime(440);
-    await new Promise(r => setTimeout(r, ms));
+    // long chapter notes get time to be read, but never hold the start back for long
+    const read = Math.min(7000, 1600 + (text || '').length * 26);
+    await new Promise(r => setTimeout(r, Math.max(ms, read)));
     this.show('card', false);
     this.cine(false);
   },

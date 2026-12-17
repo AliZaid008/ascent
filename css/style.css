@@ -223,10 +223,11 @@ body.cine #hud .hud-tl, body.cine #hud .hud-tr, body.cine #hud .hud-bl, body.cin
 
 /* ---------- chapter card ---------- */
 #card { z-index: 35; pointer-events: none; display: grid; place-items: center; }
-.card-inner { text-align: center; }
+#card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 46% 30% at 50% 50%, rgba(8, 14, 16, .5), rgba(8, 14, 16, .18) 60%, transparent 85%); }
+.card-inner { position: relative; text-align: center; padding: 0 24px; }
 .card-num { font-family: var(--display); font-weight: 900; font-size: 22px; letter-spacing: .5em; color: var(--amber); padding-left: .5em; }
 .card-title { font-family: var(--display); font-weight: 900; font-size: clamp(70px, 10vw, 140px); text-transform: uppercase; line-height: .9; letter-spacing: .02em; margin: 8px 0 14px; text-shadow: 0 10px 50px rgba(0, 0, 0, .5); }
-.card-text { font-size: 18px; max-width: 46ch; margin: 0 auto; color: var(--paper-2); text-shadow: 0 2px 12px rgba(0, 0, 0, .7); }
+.card-text { font-size: 18px; font-weight: 500; line-height: 1.45; max-width: 46ch; margin: 0 auto; color: var(--paper); text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 2px 14px rgba(0, 0, 0, .75); }
 #card.on .card-num, #card.on .card-title, #card.on .card-text { animation: cardin .9s var(--ease) both; }
 #card.on .card-title { animation-delay: .08s; } #card.on .card-text { animation-delay: .2s; }
 @keyframes cardin { from { opacity: 0; transform: translateY(24px); letter-spacing: .2em; } }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.11
+- Chapter cards: a soft shade sits behind the title and note so the text reads over bright sand and sky.
+- Longer chapter notes stay up long enough to read (up to 7 seconds); short ones keep their old timing.
+
 ## 0.17.10
 - Clearing a form could open the pause menu on top of the results, because releasing the mouse pointer read as a
   pause. The level leaves play before the pointer is let go, so the results screen shows on its own.
