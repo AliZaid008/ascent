@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.19
+- Clearing the last form now ends the climb properly: the results screen says so, and lists all sixteen gifts in ladder order, with the ones you have kept lit.
+
 ## 0.17.18
 - Short laptop windows (under 640 px tall): the intro, pause and results screens tighten their type and spacing, so the form number at the top and the start button at the bottom are no longer cut off.
 

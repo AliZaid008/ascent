@@ -327,6 +327,15 @@ async function complete() {
   const ni = nextBuilt(levelIndex), next = LADDER[ni];
   $('end-next').querySelector('span').textContent = next ? `Become ${next.name}` : 'The end';
   $('end-next').style.display = next ? '' : 'none';
+  // the last form closes the whole climb, so the results read as an ending, not just another clear
+  const last = !next && levelIndex === LADDER.length - 1;
+  $('end').classList.toggle('finale', last);
+  if (last) {
+    const kept = new Set(settings.get('gifts'));
+    const all = LADDER.filter(x => kept.has(x.gift)).length;
+    $('end-kicker').textContent = all === LADDER.length ? 'The climb is over · Every gift kept' : 'The climb is over';
+    $('end-ladder').innerHTML = `<p>${numStr(LADDER.length - 1)} forms, from a fish on the reef to a street that switched its own lights back on.</p><ol>${LADDER.map((x, k) => `<li class="${kept.has(x.gift) ? 'on' : ''}" style="animation-delay:${1.6 + k * 0.07}s"><span class="mono">${numStr(k)}</span>${x.gift}</li>`).join('')}</ol>`;
+  } else $('end-ladder').innerHTML = '';
   ui.only('end');
   ui.fade(false);
   // stars land one by one, score counts up
