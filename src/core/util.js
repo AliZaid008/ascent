@@ -63,7 +63,7 @@ export function addRim(mat, color = 0xfff1d6, strength = 0.6, power = 2.6) {
 // Projects animated sunlight caustics onto surfaces that face up.
 export function addCaustics(mat, opts = {}) {
   const prev = mat.onBeforeCompile;
-  const strength = opts.strength ?? 0.6, scale = opts.scale ?? 0.32, surface = opts.surface ?? 40;
+  const strength = opts.strength ?? 0.6, scale = opts.scale ?? 0.32, surface = opts.surface ?? 40, maxY = opts.maxY;
   mat.onBeforeCompile = (sh, r) => {
     prev?.call(mat, sh, r);
     sh.uniforms.uTime = shared.uTime;
@@ -89,9 +89,9 @@ export function addCaustics(mat, opts = {}) {
           vec2 cp = vWPos.xz * ${scale.toFixed(3)};
           float c = cau(cp, uTime * 0.55) ;
           float c2 = cau(cp * 1.31 + 3.7, uTime * 0.47);
-          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.75, 0.95, 1.0) * (c * 0.7 + c2 * 0.5) * up * depthFade * ${strength.toFixed(2)}; }`);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.75, 0.95, 1.0) * (c * 0.7 + c2 * 0.5) * up * depthFade * ${strength.toFixed(2)}${maxY === undefined ? '' : ` * smoothstep(${maxY.toFixed(2)}, ${(maxY - 0.4).toFixed(2)}, vWPos.y)`}; }`);
   };
-  { const pk = mat.customProgramCacheKey.bind(mat); mat.customProgramCacheKey = () => pk() + '|cau' + strength + scale; }
+  { const pk = mat.customProgramCacheKey.bind(mat); mat.customProgramCacheKey = () => pk() + '|cau' + strength + scale + (maxY ?? ''); }
   return mat;
 }
 

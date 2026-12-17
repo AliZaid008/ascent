@@ -18,7 +18,7 @@ export const LADDER = [
     text: 'Fly without a sound. Hunt by ear alone in the dark wood, and keep the nest fed through a long winter night.' },
   { id: 'rat', name: 'Rat', place: 'The Granary', move: 'Memory', gift: 'Memory', load: L('./levels/granary.js', 'Granary'),
     text: 'Learn the maze of the old granary, remember where the traps are, and outthink the farmer who keeps moving them.' },
-  { id: 'otter', name: 'Otter', place: 'The River', move: 'Dive', gift: 'Family',
+  { id: 'otter', name: 'Otter', place: 'The River', move: 'Dive', gift: 'Family', load: L('./levels/river.js', 'River'),
     text: 'A giant otter in a family of eight. Fish the black river together, teach the pups, and drive a caiman off your den.' },
   { id: 'monkey', name: 'Monkey', place: 'The Canopy', move: 'Swing', gift: 'Tools', load: L('./levels/canopy.js', 'Canopy'),
     text: 'Swing through the rainforest roof with real momentum, crack nuts with stones and use sticks to reach what your hands cannot.' },

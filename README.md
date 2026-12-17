@@ -33,7 +33,7 @@ If it stutters, open Settings and switch Quality to Low. Auto mode drops to Low 
 | 06 | Sea turtle | The Beach | Sensing the magnetic field | Bearing | playable |
 | 07 | Owl | The Night Wood | Silent flight | Hearing | playable |
 | 08 | Rat | The Granary | Remembering the way | Memory | playable |
-| 09 | Otter | The River | Diving with the family | Family | |
+| 09 | Otter | The River | Diving with the family | Family | playable |
 | 10 | Monkey | The Canopy | Swinging and using tools | Tools | playable |
 | 11 | Jaguar | The Flooded Forest | Stalking | Patience | |
 | 12 | Bush dog | The Pack | Calling the pack | Pack | |
@@ -62,10 +62,10 @@ assets/models/    creature models
 
 - Sea creatures, the three mechs, the people in the drawing office and everyone in the city are by [Quaternius](https://quaternius.com)
   (Ultimate Sea Creatures, Animated Mech Pack, Modular Men and Women), all CC0.
-- Leafcutter ant, lizard, capuchin, tamarin, the tree frog and its neighbours, the tiger heron, the catfish, the water snake, the dragonflies, the three-banded armadillo, the maned wolf, the green turtle, the royal tern, the ghost crab, the spectacled owl, the white-winged cotinga (the crows in the wood), the hoary fox and the field mouse (also the rat you play in the granary) from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
+- Leafcutter ant, lizard, capuchin, tamarin, the tree frog and its neighbours, the tiger heron, the catfish, the water snake, the dragonflies, the three-banded armadillo, the maned wolf, the green turtle, the royal tern, the ghost crab, the spectacled owl, the white-winged cotinga (the crows in the wood), the hoary fox, the field mouse (also the rat you play in the granary), the giant otter, three river fish (piracanjuba, pirapitinga and acará) and a second lizard that stands in, darkened and stretched, for the black caiman from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
   by kayquer, CC0. They ship unrigged; `src/core/rig.js` builds a skeleton for them when the level loads.
 - [three.js](https://threejs.org), MIT licence.
-- The city's walls, shutters, signs and palms, the colony's soil, leaves and bark, the marsh's water, lily pads and willow, the beach's surf, sargassum and jellyfish, the wood's oaks, spruces, snow, night sky and the owl's wings, and the granary's planks, sacks, hay, traps and grain, are painted or modelled in code when the level loads; there are no texture files.
+- The city's walls, shutters, signs and palms, the colony's soil, leaves and bark, the marsh's water, lily pads and willow, the beach's surf, sargassum and jellyfish, the wood's oaks, spruces, snow, night sky and the owl's wings, the granary's planks, sacks, hay, traps and grain, and the river's black water, logs, water lettuce, gill net and den, are painted or modelled in code when the level loads; there are no texture files.
 - Fonts from Google Fonts: Big Shoulders Display, Inter Tight, JetBrains Mono.
 
 All sound and music is synthesised in the browser at runtime.

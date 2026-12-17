@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.0
+- Form 09, the River: you are a giant otter in a family of eight living in a den on the bank of a black-water
+  river. Dive for fish and carry five back to the pups. Fish scatter when you rush them; press E and the family
+  swims round the nearest school and drives it to you, slow and bunched. A gill net hangs under the orange floats
+  in the middle of the river, and getting caught in it costs strength until you thrash free.
+- At midday you take the two pups across to a calm backwater. They follow when you stay close, tire against the
+  current and drift when they are spent. Carry a tired pup, or let it rest on one of the logs. Downstream a caiman
+  waits for anything small. In the backwater, catch a fish and let it go next to each pup so it learns to chase,
+  then bring both pups home against the current.
+- At dusk a black caiman comes up the river to the den. It is too big for one otter. Ring it with the family so it
+  stops, and bite its tail while it is looking at the others. It turns on whoever bites, opening its jaws first, so
+  get out of the way. Break its nerve and it leaves.
+- Under water the riverbed now catches light from the surface.
+
 ## 0.13.0
 - Form 08, the Granary: you are a field rat living under the floor of an old barn. At night the farmer's snap
   traps sit by the grain and a barn owl sleeps on the rafters. Hold Q to remember: your nose finds traps a few

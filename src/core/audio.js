@@ -128,6 +128,22 @@ class Audio {
       this._surf = { rum: rum.f, wash: wash.f };
       const iv = setInterval(() => { const r = Math.random(); if (this._surfUnder > 0.5) { if (r < 0.4) this.bubble(0.03); } else if (this.night) { if (r < 0.55) this.insect(); } else if (r < 0.3) this.gull(); }, 1400);
       stopFns.push(() => { clearInterval(iv); this._surf = null; });
+    } else if (kind === 'river') {
+      // a broad slow river: a low current, water chuckling on snags, the forest
+      // all round; howler-ish birds by day, frogs and insects at dusk
+      const rum = noise(this.brownBuf, 'lowpass', 240, 0.7, 0.5);
+      const wash = noise(this.noiseBuf, 'bandpass', 900, 0.5, 0.06);
+      const lfo = c.createOscillator(); const lg = c.createGain(); lfo.frequency.value = 0.11; lg.gain.value = 0.04; lfo.connect(lg).connect(wash.g.gain); lfo.start(); nodes.push(lfo);
+      noise(this.noiseBuf, 'bandpass', 2400, 0.6, 0.015);
+      this._surf = { rum: rum.f, wash: wash.f };
+      const iv = setInterval(() => {
+        const r = Math.random();
+        if (this._surfUnder > 0.5) { if (r < 0.5) this.bubble(0.03); return; }
+        if (r < 0.25) this.bubble(0.025);
+        if (this.night) { if (r < 0.5) this.insect(); else if (r < 0.7) this.croak(150 + Math.random() * 100, 0, 0.01); }
+        else if (r < 0.35) this.bird(); else if (r < 0.5) this.insect();
+      }, 1300);
+      stopFns.push(() => { clearInterval(iv); this._surf = null; });
     } else if (kind === 'snow') {
       // winter wood: wind through bare branches that rises and falls, the odd creak,
       // another owl a long way off. windLevel() drives it for the storm
@@ -251,6 +267,15 @@ class Audio {
   cicada() { if (Math.random() < 0.55) return; const f = 4200 + Math.random() * 1500; for (let i = 0; i < 18; i++) this._tone(f, 'square', 0.025, 0.004, f * 0.97, 0.3, i * 0.035); }
   dig() { this._burst(0.12, 700 + Math.random() * 500, 0.9, 0.16, 'bandpass', 300); this._burst(0.05, 2600, 1.5, 0.05, 'highpass'); }
   sniff() { [0, 130, 260].forEach(d => setTimeout(() => this._burst(0.09, 3200, 0.8, 0.07, 'bandpass', 2000 + Math.random() * 600), d)); }
+  // a giant otter's call: a hoarse rising scream with a snort on the end
+  otterCall(v = 1, pitch = 1) {
+    if (!this.ctx) return;
+    const f = 620 * pitch;
+    this._tone(f, 'sawtooth', 0.32, 0.05 * v, f * 1.45, 0.25);
+    this._tone(f * 1.5, 'square', 0.28, 0.018 * v, f * 2.1, 0.25);
+    this._burst(0.3, 1600 * pitch, 1.4, 0.12 * v, 'bandpass', 2400 * pitch);
+    this._burst(0.12, 700, 1, 0.1 * v, 'bandpass', 300, null, 0.34);
+  }
   growl(v = 0.12) { this._tone(70, 'sawtooth', 0.9, v * 0.4, 58, 0.3); this._burst(0.8, 180, 1.2, v, 'bandpass', 120); }
   roll() { this._tone(120, 'sine', 0.25, 0.12, 80, 0.2); this._burst(0.2, 400, 1, 0.12, 'lowpass', 160); }
   gull() { const f = 900 + Math.random() * 500; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) this._tone(f, 'triangle', 0.22, 0.018, f * 1.45, 0.5, i * 0.26); }

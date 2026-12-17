@@ -1160,7 +1160,7 @@ function tintGeo(g, a, b) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
 
-function trunkGeometry() {
+export function trunkGeometry() {
   // unit trunk: radius 1, height 1, flared buttress roots at the bottom
   const g = new THREE.CylinderGeometry(0.62, 1, 1, 12, 14, false); g.translate(0, 0.5, 0);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
@@ -1180,7 +1180,7 @@ function trunkGeometry() {
   return g;
 }
 
-function leafClump() {
+export function leafClump() {
   const g = new THREE.IcosahedronGeometry(1, 2);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(), v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
@@ -1198,7 +1198,7 @@ function leafClump() {
   return g;
 }
 
-function fernGeometry() {
+export function fernGeometry() {
   const parts = [];
   for (let i = 0; i < 7; i++) {
     const g = new THREE.PlaneGeometry(0.28, 1.1, 1, 4); g.translate(0, 0.55, 0);
@@ -1222,7 +1222,7 @@ function nutGeometry() {
   return g;
 }
 
-function palmTree(h, R) {
+export function palmTree(h, R) {
   const grp = new THREE.Group();
   const lean = 0.9;
   const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, h * 0.6, 0), new THREE.Vector3(lean, h, 0));
