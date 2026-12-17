@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.7
+- The Dunes, the Mesa: the sunset chapter was one flat orange from sand to sky. The cliffs now show bedding,
+  with bands of pale sandstone and dark mudstone between the red, the shadows lean cool, and the evening colour is
+  less saturated.
+
 ## 0.17.6
 - The Beach, the Run: the hatching night looked like an overcast afternoon. The underwater light pattern was also
   being drawn on the dry sand, so the whole beach glowed. It now stays below the waterline, and the night is a

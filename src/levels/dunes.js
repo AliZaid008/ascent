@@ -217,19 +217,21 @@ export class Dunes extends Level {
     const cfg = {
       dawn: { dir: [0.86, 0.26, 0.2], col: '#ffc98f', int: 2.4, hemi: ['#ffd9b8', '#6e4c63', 0.9], fog: '#e9b9a0', top: '#7fa9c8', hor: '#f6c39a', heat: 0.035, shade: '#7a6a9a' },
       noon: { dir: [0.42, 0.78, 0.46], col: '#fff1d6', int: 2.7, hemi: ['#ffeed6', '#9a6a4a', 1.05], fog: '#f4d5b0', top: '#3f8fd2', hor: '#f3dcc0', heat: 0.024, shade: '#8a78a8' },
-      dusk: { dir: [-0.72, 0.3, 0.62], col: '#ffb27a', int: 2.0, hemi: ['#ffb38a', '#4a3a66', 0.85], fog: '#d98f7c', top: '#3c4f86', hor: '#ff9a6a', heat: 0.012, shade: '#5a4c86' },
+      dusk: { dir: [-0.72, 0.3, 0.62], col: '#ffbe86', int: 2.2, hemi: ['#a9b2d8', '#4a3a66', 0.8], fog: '#d39a86', top: '#3c4f86', hor: '#ff9a6a', heat: 0.012, shade: '#4e4a86', sat: 1.12 },
     }[kind];
     this.sunCfg = cfg;
     this.sunDir = new THREE.Vector3(...cfg.dir).normalize();
     this.sun.color.set(cfg.col); this.sun.intensity = cfg.int;
     this.hemi.color.set(cfg.hemi[0]); this.hemi.groundColor.set(cfg.hemi[1]); this.hemi.intensity = cfg.hemi[2];
     this.scene.fog.color.set(cfg.fog);
+    // orange light on orange rock turns to one flat colour, so the evening is graded down
+    this.engine.grade.uniforms.uSat.value = cfg.sat ?? meta.grade.sat;
     this.sky.material.uniforms.uTop.value.set(cfg.top); this.sky.material.uniforms.uHor.value.set(cfg.hor); this.sky.material.uniforms.uSun.value.copy(this.sunDir);
     this.bake(cfg.shade);
   }
   bake(shadeHex) {
     const g = this.tgeo, p = g.attributes.position, n = g.attributes.normal, col = g.attributes.color;
-    const sand = new THREE.Color('#d99f66'), sand2 = new THREE.Color('#ecc28a'), rock = new THREE.Color('#b85d3e'), rock2 = new THREE.Color('#d4875a'), shade = new THREE.Color(shadeHex), c = new THREE.Color();
+    const sand = new THREE.Color('#d99f66'), sand2 = new THREE.Color('#ecc28a'), rock = new THREE.Color('#b85d3e'), rock2 = new THREE.Color('#d4875a'), pale = new THREE.Color('#e8cfa6'), dark = new THREE.Color('#6e3a30'), shade = new THREE.Color(shadeHex), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ny = n.getY(i);
       c.copy(sand).lerp(sand2, clamp(nz.n2(x * 0.05, z * 0.05) * 0.5 + 0.5, 0, 1) * 0.6);
@@ -237,8 +239,12 @@ export class Dunes extends Level {
       const rip = Math.sin((x * 0.55 + z * 0.83) * 1.6 + nz.n2(x * 0.1, z * 0.1) * 4);
       c.multiplyScalar(0.94 + 0.06 * rip - (1 - ny) * 0.18);
       const steep = sstep(0.93, 0.7, ny);
-      const strata = 0.5 + 0.5 * Math.sin(y * 1.7 + nz.n2(x * 0.05, z * 0.05) * 2);
-      c.lerp(rock.clone().lerp(rock2, strata), steep);
+      // bedding: the cliffs show layers of pale sandstone, rust and dark mudstone, not one shade of red
+      const yb = y + nz.n2(x * 0.04, z * 0.04) * 1.4;
+      const strata = 0.5 + 0.5 * Math.sin(yb * 1.7);
+      const band = 0.5 + 0.5 * Math.sin(yb * 0.62 + 1.3);
+      const wall = rock.clone().lerp(rock2, strata).lerp(pale, sstep(0.72, 0.92, band) * 0.75).lerp(dark, sstep(0.3, 0.08, band) * 0.6);
+      c.lerp(wall, steep);
       if (z < MESA_Z + 6 && ny > 0.9 && y > 4) c.lerp(new THREE.Color('#c98a5e'), 0.5);
       if (this.shadedAt(x, y, z)) c.lerp(shade, 0.48);
       col.setXYZ(i, c.r, c.g, c.b);
