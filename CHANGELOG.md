@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.15.0
+- Form 11, the Flooded Forest: you are a jaguar in the Amazon at high water, when the forest floor is a lake for
+  half the year. Marsh deer wade out to graze on the floating meadows. Hold Q to stalk, keep to the shade, and freeze
+  whenever a head comes up: each animal shows how close it is to seeing you. Pounce when you are near. Miss and the
+  herd scatters and settles again on another meadow.
+- At midday a caiman suns itself on a sandbank while howler monkeys keep watch from the treetops. The pale fans on
+  the water show where each one is looking. Let them see you three times and the forest knows you are there. Close
+  to the caiman, hold still until it falls asleep, then take it.
+- At dusk every animal on the island comes to the clay lick. Climb a leaning tree over the trail, keep the wind in
+  your face (the drifting seeds show which way it blows) and let the peccaries and the deer pass. Drop on the tapir
+  when it is under you, then hold on with A and D while it tries to throw you into the water.
+
 ## 0.14.0
 - Form 09, the River: you are a giant otter in a family of eight living in a den on the bank of a black-water
   river. Dive for fish and carry five back to the pups. Fish scatter when you rush them; press E and the family

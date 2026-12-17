@@ -276,6 +276,17 @@ class Audio {
     this._burst(0.3, 1600 * pitch, 1.4, 0.12 * v, 'bandpass', 2400 * pitch);
     this._burst(0.12, 700, 1, 0.1 * v, 'bandpass', 300, null, 0.34);
   }
+  // a howler monkey's roar: a low hollow wind that rolls on for seconds
+  howl(v = 1) {
+    if (!this.ctx) return;
+    for (let i = 0; i < 5; i++) {
+      const d = i * 0.42 + Math.random() * 0.1, f = 150 + Math.random() * 30;
+      this._tone(f, 'sawtooth', 0.5, 0.03 * v, f * 0.8, 0.6, d);
+      this._burst(0.5, 420 + Math.random() * 80, 2.2, 0.08 * v, 'bandpass', 300, null, d);
+    }
+  }
+  // peccaries clacking their teeth
+  clack() { if (!this.ctx) return; for (let i = 0; i < 4 + (Math.random() * 4 | 0); i++) this._burst(0.025, 2600 + Math.random() * 900, 2, 0.11, 'bandpass', null, null, i * (0.06 + Math.random() * 0.03)); }
   growl(v = 0.12) { this._tone(70, 'sawtooth', 0.9, v * 0.4, 58, 0.3); this._burst(0.8, 180, 1.2, v, 'bandpass', 120); }
   roll() { this._tone(120, 'sine', 0.25, 0.12, 80, 0.2); this._burst(0.2, 400, 1, 0.12, 'lowpass', 160); }
   gull() { const f = 900 + Math.random() * 500; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) this._tone(f, 'triangle', 0.22, 0.018, f * 1.45, 0.5, i * 0.26); }

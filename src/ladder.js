@@ -22,7 +22,7 @@ export const LADDER = [
     text: 'A giant otter in a family of eight. Fish the black river together, teach the pups, and drive a caiman off your den.' },
   { id: 'monkey', name: 'Monkey', place: 'The Canopy', move: 'Swing', gift: 'Tools', load: L('./levels/canopy.js', 'Canopy'),
     text: 'Swing through the rainforest roof with real momentum, crack nuts with stones and use sticks to reach what your hands cannot.' },
-  { id: 'jaguar', name: 'Jaguar', place: 'The Flooded Forest', move: 'Stalk', gift: 'Patience',
+  { id: 'jaguar', name: 'Jaguar', place: 'The Flooded Forest', move: 'Stalk', gift: 'Patience', load: L('./levels/flooded.js', 'Flooded'),
     text: 'The forest floods for half the year. Swim, stalk from the shadows and wait for the one moment that counts.' },
   { id: 'dog', name: 'Bush Dog', place: 'The Pack', move: 'Pack call', gift: 'Pack',
     text: 'Hunt as one. Read your pack, call the plays, and share every kill with the pups back at the den.' },

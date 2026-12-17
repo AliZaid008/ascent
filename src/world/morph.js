@@ -16,6 +16,7 @@ const MODELS = {
   owl: { name: 'murucututu' },
   rat: { name: 'rato_do_mato_lamia' },
   otter: { name: 'ariranha' },
+  jaguar: { name: 'onca_pintada' },
   monkey: { name: 'macaco_prego' },
   dolphin: { name: 'Dolphin', rotY: Math.PI / 2 },
 };
