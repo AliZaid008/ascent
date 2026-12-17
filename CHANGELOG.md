@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.12
+- Otter: the follow camera sits a little further back and looks less far ahead, so the whole otter stays in frame on the bank and in the water.
+
 ## 0.17.11
 - Chapter cards: a soft shade sits behind the title and note so the text reads over bright sand and sky.
 - Longer chapter notes stay up long enough to read (up to 7 seconds); short ones keep their old timing.

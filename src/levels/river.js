@@ -1241,8 +1241,9 @@ export class River extends Level {
   updateCamera(dt) {
     const P = this.player;
     const under = P.state === 'dive' || P.tangle > 0;
-    let dist = under ? 3.2 : (P.state === 'land' ? 4.2 : 3.4), pitch = under ? clamp(-this.camPitch * 0.6 + 0.12, -0.5, 0.9) : 0.28 + this.camPitch;
-    let look = P.pos.clone().add(V(-Math.sin(this.camYaw) * 1.2, 0.4, -Math.cos(this.camYaw) * 1.2));
+    let dist = under ? 3.2 : (P.state === 'land' ? 5 : 3.8), pitch = under ? clamp(-this.camPitch * 0.6 + 0.12, -0.5, 0.9) : 0.3 + this.camPitch;
+    // looking a little less far ahead keeps the whole otter in the frame, tail included
+    let look = P.pos.clone().add(V(-Math.sin(this.camYaw) * 0.8, 0.45, -Math.cos(this.camYaw) * 0.8));
     if (under) look = P.pos.clone().add(V(-Math.sin(this.camYaw) * Math.cos(this.camPitch) * 1.4, 0.3 + Math.sin(this.camPitch) * 1.2, -Math.cos(this.camYaw) * Math.cos(this.camPitch) * 1.4));
     if (this.chapter === 2 && this.caiman.obj.visible && this.caiman.pos.distanceTo(P.pos) < 9) { dist += 1.4; pitch += 0.08; }
     if (this.state === 'final') {
