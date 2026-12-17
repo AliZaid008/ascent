@@ -6,7 +6,7 @@ export const LADDER = [
     text: 'Hatch in a coral nursery, grow strong on plankton, slip past a hunting shark to save your brood, then ride the great current to the shallows.' },
   { id: 'ant', name: 'Ant', place: 'The Colony', move: 'Scent trail', gift: 'Trail', load: L('./levels/colony.js', 'Colony'),
     text: 'One ant is nothing, ten thousand are a mind. Cut leaves, lay the trail the others follow, and get the column home through a storm.' },
-  { id: 'frog', name: 'Frog', place: 'The Marsh', move: 'Leap', gift: 'Leap',
+  { id: 'frog', name: 'Frog', place: 'The Marsh', move: 'Leap', gift: 'Leap', load: L('./levels/marsh.js', 'Marsh'),
     text: 'Born in water, grown on land. Leap lily to lily, catch flies mid-air and lead the chorus at dusk.' },
   { id: 'lizard', name: 'Lizard', place: 'The Dunes', move: 'Camouflage', gift: 'Camouflage', load: L('./levels/dunes.js', 'Dunes'),
     text: 'Out of the water and into the heat. Climb sun-baked rock, keep your body warm enough to move, and vanish against the stone when the hawk circles.' },

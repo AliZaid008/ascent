@@ -9,6 +9,7 @@ import { glowTexture } from '../core/util.js';
 const MODELS = {
   fish: { name: 'Fish3', rotY: Math.PI / 2 },
   ant: { name: 'sauva_preta' },
+  frog: { name: 'perereca_macaco_granulosa' },
   lizard: { name: 'calango_vanzoi' },
   monkey: { name: 'macaco_prego' },
   dolphin: { name: 'Dolphin', rotY: Math.PI / 2 },

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+- Form 03, the Marsh: you are a tree frog. Hold Space to crouch and aim, and a dotted arc shows where you'll come down.
+  At dawn you visit six water lilies across the pond and reach the willow, with a catfish under the deep water and a
+  few pads gone soft enough to sink.
+- At dusk the mayflies hatch over the shallows, two swarms at a time. Catches in mid-air count double. A tiger heron
+  hunts the same water; hide in the reeds or hold C to dive in a channel when its gaze turns your way.
+- At night you start the chorus from three stones. Call with Q in the gaps between your neighbours' beats; each good
+  call brings another frog in, clashes make noise, and too much noise brings a water snake.
+
 ## 0.8.0
 - The ladder now has 16 forms, in order from fish to human. Forms without a level yet show in the list as coming;
   finishing a form opens the next playable one, and old saves keep their progress.

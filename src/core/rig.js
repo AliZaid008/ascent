@@ -6,7 +6,7 @@ import * as THREE from 'three';
 //
 // spec = {
 //   bones: [{ name, parent, at: [x, y, z] }],   // model space, parents first
-//   pick(p) -> name | [[name, w], [name, w]]    // p is a Vector3 in model space
+//   pick(p, mat) -> name | [[name, w], [name, w]] // p in model space, mat is the part's material name
 // }
 export function autoRig(root, spec) {
   const srcs = [];
@@ -40,7 +40,7 @@ export function autoRig(root, spec) {
     const si = new Uint16Array(pos.count * 4), sw = new Float32Array(pos.count * 4);
     for (let i = 0; i < pos.count; i++) {
       p.fromBufferAttribute(pos, i).applyMatrix4(src.matrix).applyMatrix4(toFirst);
-      let r = spec.pick(p);
+      let r = spec.pick(p, src.material?.name || '');
       if (typeof r === 'string') r = [[r, 1]];
       let tot = 0; r.forEach(x => tot += x[1]);
       r.slice(0, 4).forEach(([n, w], k) => { si[i * 4 + k] = index[n] ?? 0; sw[i * 4 + k] = w / tot; });
@@ -218,5 +218,63 @@ export function antPose(b, ph, k, t, opts = {}) {
     const swing = S(p) * 0.42 * k, lift = Math.max(0, C(p)) * 0.38 * k;
     const tw = S(t * 3 + n + (side === 'l' ? 0 : 2)) * 0.03 * idle;
     b[side + n].rotation.set(0, sg * (swing + tw), sg * lift);
+  }
+}
+
+// perereca-macaco (kit-fauna): head toward -z, sitting with the hind legs folded
+// along the body. Thighs run from the rump forward to the knee, the long feet
+// lie flat beside the belly.
+export const frogRig = {
+  bones: [
+    { name: 'body', at: [0, 0.24, 0.12] },
+    { name: 'chest', parent: 'body', at: [0, 0.28, -0.14] },
+    { name: 'head', parent: 'chest', at: [0, 0.32, -0.26] },
+    ...['L', 'R'].flatMap(s => {
+      const x = s === 'L' ? 1 : -1;
+      return [
+        { name: 'arm' + s, parent: 'chest', at: [0.18 * x, 0.18, -0.1] },
+        { name: 'fore' + s, parent: 'arm' + s, at: [0.2 * x, 0.07, -0.27] },
+        { name: 'thigh' + s, parent: 'body', at: [0.15 * x, 0.2, 0.3] },
+        { name: 'shin' + s, parent: 'thigh' + s, at: [0.3 * x, 0.12, -0.08] },
+      ];
+    }),
+  ],
+  // the folded legs overlap each other, so the material helps: thighs are the
+  // orange pieces under the flank stripe, arms and shins the thin green ones
+  pick(p, mat) {
+    const ax = Math.abs(p.x), s = p.x > 0 ? 'L' : 'R';
+    const orange = mat.includes('abobora'), green = mat.includes('verde');
+    if (orange && p.y < 0.04 && p.z < -0.3) return 'fore' + s;
+    if (orange && p.y < 0.04) return 'shin' + s;
+    if (green && p.y < 0.2 && ax > 0.12 && ax < 0.27 && p.z < 0) return p.y > 0.11 ? 'arm' + s : blend('fore' + s, 'arm' + s, (p.y - 0.06) / 0.05);
+    if (green && p.y < 0.17 && ax > 0.1 && (ax >= 0.27 || p.z >= 0)) return 'shin' + s;
+    if (orange && ax > 0.08 && (p.y < 0.2 || (p.z > 0.25 && ax < 0.17))) return ax < 0.17 && p.z > 0.25 ? blend('body', 'thigh' + s, (ax - 0.08) / 0.09) : 'thigh' + s;
+    if (p.z < -0.2) return blend('chest', 'head', (-0.2 - p.z) / 0.06);
+    if (p.z < 0.02) return blend('body', 'chest', (0.02 - p.z) / 0.14);
+    return 'body';
+  },
+};
+
+// sit, crouch, leap and swim. o.crouch 0..1 (loading a jump), o.ext 0..1 (legs
+// thrown out behind), o.swim is a kick phase while o.water > 0
+export function frogPose(b, t, o = {}) {
+  const crouch = o.crouch ?? 0, ext = o.ext ?? 0, water = o.water ?? 0, kick = S(o.swim ?? 0);
+  const breathe = S(t * 2.4) * 0.015 * (1 - ext);
+  b.body.rotation.set(crouch * 0.18 - ext * 0.25 + water * 0.2, 0, 0);
+  b.body.position.y = b.body.userData.rest.y - crouch * 0.05 + breathe;
+  b.chest.rotation.set(-crouch * 0.12 + ext * 0.12 + breathe, 0, 0);
+  b.head.rotation.set((o.look ?? 0) - ext * 0.1, (o.turn ?? 0) * 0.4, 0);
+  for (const s of ['L', 'R']) {
+    const sg = s === 'L' ? 1 : -1;
+    const k = water > 0 ? (s === 'L' ? kick : kick) : 0;
+    const legOut = Math.max(ext, water * (0.5 + 0.5 * k));
+    // the whole folded leg swings down and back from the hip; the long foot
+    // then trails behind like a real frog's at full stretch
+    b['thigh' + s].rotation.set(-legOut * 2.1, sg * legOut * 0.18, 0);
+    b['shin' + s].rotation.set(0, 0, 0);
+    // arms reach forward to land, tuck back on take-off
+    const reach = (o.land ?? 0) - ext * 0.6 + water * 0.4;
+    b['arm' + s].rotation.set(-reach * 0.7 + crouch * 0.25, sg * reach * 0.15, 0);
+    b['fore' + s].rotation.set(reach * 0.3, 0, 0);
   }
 }

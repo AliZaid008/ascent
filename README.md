@@ -27,7 +27,7 @@ If it stutters, open Settings and switch Quality to Low. Auto mode drops to Low 
 |---|------|-------|----------------|------------|---|
 | 01 | Fish | The Reef | Darting through a shark hunt | Dash | playable |
 | 02 | Ant | The Colony | Laying a scent trail the others follow | Trail | playable |
-| 03 | Frog | The Marsh | Leaping | Leap | |
+| 03 | Frog | The Marsh | Leaping | Leap | playable |
 | 04 | Lizard | The Dunes | Climbing and hiding in plain sight | Camouflage | playable |
 | 05 | Armadillo | The Scrub | Digging and rolling up | Shell | |
 | 06 | Sea turtle | The Beach | Sensing the magnetic field | Bearing | |
@@ -62,10 +62,10 @@ assets/models/    creature models
 
 - Sea creatures, the three mechs, the people in the drawing office and everyone in the city are by [Quaternius](https://quaternius.com)
   (Ultimate Sea Creatures, Animated Mech Pack, Modular Men and Women), all CC0.
-- Leafcutter ant, lizard, capuchin and tamarin from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
+- Leafcutter ant, lizard, capuchin, tamarin, the tree frog and its neighbours, the tiger heron, the catfish, the water snake and the dragonflies from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
   by kayquer, CC0. They ship unrigged; `src/core/rig.js` builds a skeleton for them when the level loads.
 - [three.js](https://threejs.org), MIT licence.
-- The city's walls, shutters, signs and palms, and the colony's soil, leaves and bark, are painted in code when the level loads; there are no texture files.
+- The city's walls, shutters, signs and palms, the colony's soil, leaves and bark, and the marsh's water, lily pads and willow, are painted or modelled in code when the level loads; there are no texture files.
 - Fonts from Google Fonts: Big Shoulders Display, Inter Tight, JetBrains Mono.
 
 All sound and music is synthesised in the browser at runtime.
