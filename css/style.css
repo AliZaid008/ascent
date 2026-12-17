@@ -290,6 +290,17 @@ ul.gifts li.none::before { display: none; }
   .mi small { display: none; }
   .title-foot { right: 28px; flex-wrap: wrap; gap: 6px 12px; bottom: 22px; }
   .title-foot .sep { display: none; }
+  /* settings: the choice drops under its label */
+  .set-row { grid-template-columns: 36px 1fr; row-gap: 12px; padding: 18px 0; }
+  .set-row > :last-child { grid-column: 2; justify-self: start; }
+  .seg button { padding: 10px 16px; font-size: 16px; }
+  /* menus over the game: full width, nothing runs off the right */
+  .intro-inner, .pause-inner, .end-inner { left: 20px; right: 20px; }
+  .intro-inner h2, .pause-inner h2, .end-inner h2 { font-size: 56px; }
+  .end-stats > div { padding-right: 16px; }
+  .end-stats > div + div { padding-left: 14px; }
+  .end-stats b { font-size: 34px; }
+  .intro-cols { grid-template-columns: 1fr; gap: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } }
 

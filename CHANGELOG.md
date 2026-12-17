@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.17
+- Phone-width windows: settings choices drop under their labels, and the intro, pause and results screens use the full width so the stats and buttons no longer run off the right edge.
+
 ## 0.17.16
 - Phone-width windows: the ladder list gets its own scrolling band above the preview (four forms in view instead of one), the top bar no longer runs into the cleared count, and the title footer wraps instead of running off the edge.
 
