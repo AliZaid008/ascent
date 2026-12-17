@@ -302,6 +302,19 @@ ul.gifts li.none::before { display: none; }
   .end-stats b { font-size: 34px; }
   .intro-cols { grid-template-columns: 1fr; gap: 20px; }
 }
+@media (max-height: 640px) and (min-width: 601px) {
+  /* short laptop windows: the intro, pause and results screens tighten up so nothing is cut off top or bottom */
+  .intro-num { font-size: 72px; }
+  .intro-inner h2, .pause-inner h2, .end-inner h2 { font-size: 64px; margin: 2px 0 10px; }
+  .intro-inner p, .end-inner p { font-size: 16px; line-height: 1.45; }
+  .intro-cols { margin: 16px 0 20px; padding-top: 12px; }
+  ul.keys { gap: 6px 18px; margin-top: 8px; }
+  ul.keys li { font-size: 13px; }
+  .stars { margin-bottom: 14px; }
+  .stars i { width: 36px; height: 36px; }
+  .end-stats b { font-size: 36px; }
+  .end-gift { margin: 14px 0 18px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } }
 
 /* stone strike: hold to lift, let go inside the window */

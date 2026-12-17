@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.18
+- Short laptop windows (under 640 px tall): the intro, pause and results screens tighten their type and spacing, so the form number at the top and the start button at the bottom are no longer cut off.
+
 ## 0.17.17
 - Phone-width windows: settings choices drop under their labels, and the intro, pause and results screens use the full width so the stats and buttons no longer run off the right edge.
 
