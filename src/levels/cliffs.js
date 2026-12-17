@@ -6,7 +6,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, blend, quadRig, quadPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, shared, glowTexture, ease } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, shared, glowTexture, ease } from '../core/util.js';
 import { Motes, Bursts, skyDome } from '../world/underwater.js';
 import { Spark } from '../world/spark.js';
 import { rockGeometry } from '../world/coral.js';
@@ -96,6 +96,7 @@ export class Cliffs extends Level {
   constructor(engine) { super(engine, meta); this.grade = meta.grade; this.ambience = 'wind'; this.musicRoot = 110; this.timers = []; }
 
   async build(progress = () => {}) {
+    this.nearU = { value: 2 }; // scrub, cacti and loose rock between you and the camera dissolve
     const hi = this.engine.quality === 'high';
     this.hi = hi;
     const S = this.scene, R = rng(13);
@@ -160,7 +161,7 @@ export class Cliffs extends Level {
         m.position.set(T.x, T.y0, T.z); m.castShadow = hi; m.receiveShadow = true; S.add(m);
         T.top = T.y0 + T.h;
         for (let k = 0; k < 5; k++) {
-          const a = R() * 6.28, rr = T.r * (0.25 + R() * 0.5), q = new THREE.Mesh(k < 3 ? leafClump() : rockGeometry(k * 7 + T.z, 1), new THREE.MeshStandardMaterial(k < 3 ? { color: '#7c8250', roughness: 0.9 } : { vertexColors: true, color: '#e0b890', roughness: 0.95 }));
+          const a = R() * 6.28, rr = T.r * (0.25 + R() * 0.5), q = new THREE.Mesh(k < 3 ? leafClump() : rockGeometry(k * 7 + T.z, 1), addNearFade(new THREE.MeshStandardMaterial(k < 3 ? { color: '#7c8250', roughness: 0.9 } : { vertexColors: true, color: '#e0b890', roughness: 0.95 }), this.nearU));
           q.position.set(T.x + Math.cos(a) * rr, T.top - 0.1, T.z + Math.sin(a) * rr); const sc = k < 3 ? 0.6 + R() * 0.5 : 0.3 + R() * 0.4; q.scale.set(sc, sc * 0.7, sc); q.castShadow = hi; S.add(q);
         }
         this.perches.push({ p: V(T.x + 0.6, T.top, T.z - T.r * 0.6), yaw: R() * 6, kind: 'tower' }, { p: V(T.x - 0.7, T.top, T.z - T.r * 0.5), yaw: R() * 6, kind: 'tower' });
@@ -172,7 +173,7 @@ export class Cliffs extends Level {
     const place = (n, ok) => { const out = []; for (let k = 0; k < n * 30 && out.length < n; k++) { const z = ZS + 10 + R() * (ZN - ZS - 20), x = cx(z) + (R() - 0.5) * (halfW(z) + 55) * 2, y = H(x, z), gr = grad(x, z).length(); if (ok(x, y, z, gr)) out.push(V(x, y, z)); } return out; };
     const nearThing = (x, z) => Math.hypot(x - LICK.x, z - LICK.z) < 13 || TOWERS.some(T => Math.hypot(x - T.x, z - T.z) < T.r + 2);
     {
-      const cactM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+      const cactM = addNearFade(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), this.nearU);
       addRim(cactM, '#fff0d0', 0.25);
       const kinds = [cactusGeometry(R, 2), cactusGeometry(R, 3), cactusGeometry(R, 0)];
       const spots = place(hi ? 170 : 110, (x, y, z, g) => g < 0.35 && !nearThing(x, z));
@@ -182,14 +183,14 @@ export class Cliffs extends Level {
         mine.forEach((s, i) => { D.position.copy(s).y -= 0.1; D.rotation.set(0, R() * 6.28, 0); D.scale.setScalar(0.8 + R() * 0.7); D.updateMatrix(); im.setMatrixAt(i, D.matrix); });
         im.castShadow = hi; S.add(im);
       });
-      const shrubM = addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), 0.06, 0.8, 0.3);
+      const shrubM = addNearFade(addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), 0.06, 0.8, 0.3), this.nearU);
       const sp = place(hi ? 1200 : 650, (x, y, z, g) => g < 0.55 && !nearThing(x, z));
       const shrubs = new THREE.InstancedMesh(leafClump(), shrubM, sp.length);
       sp.forEach((s, i) => { D.position.copy(s); D.rotation.set(0, R() * 6, 0); const k = 0.5 + R() * 0.9; D.scale.set(k * (1 + R() * 0.5), k * 0.6, k); D.updateMatrix(); shrubs.setMatrixAt(i, D.matrix); shrubs.setColorAt(i, tint.setHSL(0.16 + R() * 0.07, 0.22 + R() * 0.12, 0.34 + R() * 0.16)); });
       shrubs.castShadow = hi; shrubs.receiveShadow = true; S.add(shrubs);
       // boulders fallen from the walls
       const rs = place(hi ? 160 : 100, (x, y, z, g) => { const d = Math.abs(x - cx(z)) - halfW(z); return d > -3 && d < 7 && !nearThing(x, z); });
-      const rocks = new THREE.InstancedMesh(rockGeometry(4, hi ? 3 : 2), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, color: '#e0b890' }), rs.length);
+      const rocks = new THREE.InstancedMesh(rockGeometry(4, hi ? 3 : 2), addNearFade(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, color: '#e0b890' }), this.nearU), rs.length);
       rs.forEach((s, i) => { D.position.copy(s); D.rotation.set(R(), R() * 6, R()); D.scale.setScalar(0.5 + R() * R() * 2.6); D.updateMatrix(); rocks.setMatrixAt(i, D.matrix); });
       rocks.castShadow = hi; rocks.receiveShadow = true; S.add(rocks);
       // thorny trees, grey and bare in the dry season
@@ -373,7 +374,8 @@ export class Cliffs extends Level {
   async makeMacaw(len, tint, shadow = true) {
     const A = await instance('arara_azul_de_lear', { length: len, roughness: 0.55, clearcoat: 0.25, sheen: 0.5, shadow, material: m => {
       if (m.name.includes('madeira')) { m.visible = false; return; }
-      if (tint && m.name.startsWith('azul')) m.color.lerp(new THREE.Color(tint), 0.3);
+      // the kit's navy goes almost black against a bright sky, so lift it toward cobalt
+      if (m.name.startsWith('azul')) m.color.lerp(new THREE.Color(tint || '#3a70d4'), 0.62);
       if (m.name === 'amarelo_claro') { m.emissive = new THREE.Color('#ffd040'); m.emissiveIntensity = 0.25; }
       addRim(m, '#ffe8c8', 0.4);
     } });
@@ -1335,6 +1337,7 @@ export class Cliffs extends Level {
     this.camera.position.lerp(want, 1 - Math.exp(-(P.mode === 'fly' ? 5 : 7) * dt));
     this.camLook.lerp(look, 1 - Math.exp(-8 * dt));
     this.camera.lookAt(this.camLook);
+    this.nearU.value = clamp(this.camera.position.distanceTo(P.pos) - 0.6, 0.8, 3.2);
     if (Math.abs(this.camera.fov - fov) > 0.05) { this.camera.fov = damp(this.camera.fov, fov, 4, dt); this.camera.updateProjectionMatrix(); }
   }
   attract(dt, t) {

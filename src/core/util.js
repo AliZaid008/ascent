@@ -60,6 +60,25 @@ export function addRim(mat, color = 0xfff1d6, strength = 0.6, power = 2.6) {
   return mat;
 }
 
+// Dissolves the parts of a surface that come right up against the camera (a trunk behind you,
+// a leaf in your face) with a screen-door dither, so they never fill the view. Shadows are untouched.
+export function addNearFade(mat, near = 2.2) {
+  // near is metres, or a { value } the level moves each frame (say, to just short of the player)
+  const u = typeof near === 'number' ? { value: near } : near;
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev?.call(mat, sh, r);
+    sh.uniforms.uNearFade = u;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uNearFade;')
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      { float nd = length(vViewPosition), nk = smoothstep(uNearFade * 0.72, uNearFade, nd);
+        if (nk < 1.0) { vec2 q = floor(mod(gl_FragCoord.xy, 4.0)); float b = mod(q.x * 4.0 + q.y * 11.0 + q.x * q.y * 3.0, 16.0) / 16.0; if (b + 0.03 > nk) discard; } }`);
+  };
+  { const pk = mat.customProgramCacheKey.bind(mat); mat.customProgramCacheKey = () => pk() + '|near'; }
+  return mat;
+}
+
 // Projects animated sunlight caustics onto surfaces that face up.
 export function addCaustics(mat, opts = {}) {
   const prev = mat.onBeforeCompile;

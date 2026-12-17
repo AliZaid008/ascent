@@ -6,7 +6,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, owlRig, owlPose, quadRig, quadPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, shared, glowTexture, ease } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addNearFade, shared, glowTexture, ease } from '../core/util.js';
 import { Bursts } from '../world/underwater.js';
 import { rockGeometry } from '../world/coral.js';
 import { Spark } from '../world/spark.js';
@@ -125,7 +125,7 @@ export class Wood extends Level {
     const R = rng(21);
     // the oaks
     this.perches = [];
-    const barkMat = addRim(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }), '#c9d6ff', 0.3);
+    const barkMat = addNearFade(addRim(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }), '#c9d6ff', 0.3), 2.6);
     OAKS.forEach((o, i) => {
       const geo = oakGeometry(i * 7 + 3, o);
       const m = new THREE.Mesh(geo, barkMat); m.position.set(o.x, H(o.x, o.z), o.z); m.castShadow = hi; m.receiveShadow = true; S.add(m);
@@ -1299,7 +1299,9 @@ export class Wood extends Level {
       this.camYaw = this.camYawF;
     } else {
       this.camYawF = this.camYaw;
-      const dist = P.mode === 'mantle' ? 3 : 3.6, pitch = 0.22 + this.camPitch;
+      // on a limb the trunk is right behind you: sit a little closer and higher, and the bark fades where the camera brushes it
+      const onLimb = P.mode === 'perch' && P.perch?.kind === 'limb';
+      const dist = P.mode === 'mantle' ? 3 : onLimb ? 3.1 : 3.6, pitch = 0.22 + this.camPitch + (onLimb ? 0.12 : 0);
       want = P.pos.clone().add(V(Math.sin(this.camYaw) * Math.cos(pitch), Math.sin(pitch) + 0.2, Math.cos(this.camYaw) * Math.cos(pitch)).multiplyScalar(dist));
       look = P.pos.clone().add(V(-Math.sin(this.camYaw) * 2.5, 0.35, -Math.cos(this.camYaw) * 2.5));
       if (this.listenK > 0.3 && this.lockV) look.lerp(this.lockV.est, 0.15 * this.listenK);

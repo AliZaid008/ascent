@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.2
+- Tree trunks, scrub, cacti and loose rock no longer fill the screen when the camera is pressed up against them.
+  Whatever sits between you and the camera dissolves, so the Wood, the Dunes and the Cliffs stay readable on a
+  branch or in tight cover.
+- The Wood: on a limb the camera sits a little closer and higher, so the trunk behind you is out of the way.
+- The Dunes: the camera follows the lizard more closely.
+- The Cliffs: the macaws were close to black against the bright sky. Their blue is lighter now, closer to the real
+  birds.
+- On narrower screens the control hints now sit under the objective at the top left, away from the player and the
+  meters. Large warnings shrink to fit small windows instead of running off the sides.
+
 ## 0.17.1
 - The Granary, Lights Out: the storm was close to black. Moonlight through the gaps in the boards now lights the
   floor in a cold blue, so you can read the room between flashes without the chapter losing its dark.

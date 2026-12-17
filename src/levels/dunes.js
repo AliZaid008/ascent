@@ -6,7 +6,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, lizardRig, lizardPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, shared, glowTexture } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, shared, glowTexture } from '../core/util.js';
 import { Motes, Bursts } from '../world/underwater.js';
 import { rockGeometry } from '../world/coral.js';
 import { Spark } from '../world/spark.js';
@@ -100,7 +100,8 @@ export class Dunes extends Level {
 
     // rocks and plants
     const R = rng(5);
-    const rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true });
+    this.nearU = { value: 2 }; // plants and rocks between you and the camera dissolve
+    const rockMat = addNearFade(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }), this.nearU);
     const rockGeos = [rockGeometry(3, 1), rockGeometry(8, 1), rockGeometry(13, 1)];
     const rockCols = ['#b4583a', '#c9774c', '#9b4a35', '#d89a6a'].map(c => new THREE.Color(c));
     const scatter = (geo, mat, n, pick, setup) => {
@@ -130,7 +131,7 @@ export class Dunes extends Level {
     progress(0.45);
 
     const agave = agaveGeometry();
-    const agaveMat = addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }), 0.05, 0.9, 0.6);
+    const agaveMat = addNearFade(addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }), 0.05, 0.9, 0.6), this.nearU);
     this.bushes = [];
     scatter(agave, agaveMat, hi ? 140 : 80, R => {
       const x = (R() - .5) * 220, z = -120 + R() * 300;
@@ -138,13 +139,13 @@ export class Dunes extends Level {
       return { x, z, color: new THREE.Color().setHSL(0.24 + R() * 0.12, 0.35, 0.42 + R() * 0.12) };
     }, (o, R, p) => { const s = 0.7 + R() * 0.9; o.scale.setScalar(s); this.bushes.push({ x: p.x, z: p.z, r: 1.3 * s }); });
     const cactus = cactusGeometry();
-    scatter(cactus, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), hi ? 30 : 18, R => {
+    scatter(cactus, addNearFade(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), this.nearU), hi ? 30 : 18, R => {
       const x = (R() - .5) * 200, z = -110 + R() * 270;
       if (H(x, z) > 8) return null;
       return { x, z, color: new THREE.Color().setHSL(0.3, 0.32, 0.36 + R() * 0.1) };
     }, (o, R, p) => { const s = 1.4 + R() * 1.6; o.scale.setScalar(s); this.bushes.push({ x: p.x, z: p.z, r: 0.9 * s }); });
     const grass = grassGeometry();
-    scatter(grass, addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), 0.12, 1.6, 1), hi ? 700 : 260, R => {
+    scatter(grass, addNearFade(addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }), 0.12, 1.6, 1), this.nearU), hi ? 700 : 260, R => {
       const x = (R() - .5) * 240, z = -125 + R() * 320; if (H(x, z) > 10) return null;
       if (Math.abs(x) < 4 && z > 170) return null; return { x, z, color: new THREE.Color().setHSL(0.09 + R() * 0.04, 0.5, 0.36 + R() * 0.1) };
     }, (o, R) => o.scale.setScalar(0.6 + R() * 0.8));
@@ -668,12 +669,13 @@ export class Dunes extends Level {
   // ---------- camera ----------
   updateCamera(dt) {
     const P = this.player;
-    const dist = 2.9 + (P.camo > 0.5 ? 1.2 : 0) + (this.state === 'climbout' ? 6 : 0);
+    const dist = 2.35 + (P.camo > 0.5 ? 1.2 : 0) + (this.state === 'climbout' ? 6 : 0);
     const pitch = 0.3 + this.camPitch;
     const off = new THREE.Vector3(Math.sin(this.camYaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.camYaw) * Math.cos(pitch)).multiplyScalar(dist);
     const want = P.pos.clone().add(off).add(new THREE.Vector3(0, 0.35, 0));
     want.y = Math.max(want.y, H(want.x, want.z) + 0.9);
     this.camera.position.lerp(want, 1 - Math.exp(-8 * dt));
+    this.nearU.value = clamp(this.camera.position.distanceTo(P.pos) - 0.6, 0.8, 3.2);
     const look = P.pos.clone().add(new THREE.Vector3(-Math.sin(this.camYaw), 0, -Math.cos(this.camYaw)).multiplyScalar(1.6)).add(new THREE.Vector3(0, 0.35, 0));
     if (this.hawk.mode === 'lock' || this.hawk.mode === 'dive') look.lerp(this.hawk.pos, 0.12);
     this.camLook.lerp(look, 1 - Math.exp(-10 * dt));
