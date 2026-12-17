@@ -5,7 +5,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, quadRig, quadPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, shared, glowTexture } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, shared, glowTexture } from '../core/util.js';
 import { Motes, Bursts, skyDome } from '../world/underwater.js';
 import { Spark } from '../world/spark.js';
 import { trunkGeometry, leafClump, palmTree } from './canopy.js';
@@ -50,6 +50,7 @@ export class Pack extends Level {
   constructor(engine) { super(engine, meta); this.grade = meta.grade; this.ambience = 'scrub'; this.musicRoot = 98; this.timers = []; }
 
   async build(progress = () => {}) {
+    this.nearU = { value: 2 }; // grass and scrub between you and the camera dissolve
     const hi = this.engine.quality === 'high';
     this.hi = hi;
     const S = this.scene, R = rng(5);
@@ -94,7 +95,7 @@ export class Pack extends Level {
     const D = new THREE.Object3D(), tint = new THREE.Color();
     {
       const tuft = tuftGeometry(hi ? 11 : 8);
-      const gm = addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), 0.18, 1.3, 0.7);
+      const gm = addNearFade(addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), 0.18, 1.3, 0.7), this.nearU);
       const n = hi ? 17000 : 10000;
       const grass = new THREE.InstancedMesh(tuft, gm, n);
       let k = 0;
@@ -123,8 +124,8 @@ export class Pack extends Level {
     // ---------- twisted savanna trees, buriti palms on the creek, termite mounds ----------
     this.trunks = [];
     {
-      const barkM = new THREE.MeshStandardMaterial({ color: '#4e4234', roughness: 0.95 });
-      const leafM = addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), 0.12, 0.6, 0.05);
+      const barkM = addNearFade(new THREE.MeshStandardMaterial({ color: '#4e4234', roughness: 0.95 }), this.nearU);
+      const leafM = addNearFade(addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), 0.12, 0.6, 0.05), this.nearU);
       for (let i = 0; i < (hi ? 46 : 30); i++) {
         const x = (R() - 0.5) * AREA * 1.8, z = (R() - 0.5) * AREA * 1.8;
         if (inPatch(x, z, 4) || Math.hypot(x, z) < 9 || Math.abs(z - creekZ(x)) < 6) continue;
@@ -720,6 +721,7 @@ export class Pack extends Level {
     const look = P.pos.clone().add(V(-Math.sin(this.camYaw) * 2.2, 0.5, -Math.cos(this.camYaw) * 2.2));
     this.camLook.lerp(look, 1 - Math.exp(-10 * dt));
     this.camera.lookAt(this.camLook);
+    this.nearU.value = clamp(this.camera.position.distanceTo(P.pos) - 0.6, 0.8, 3.2);
     const fov = 60 + (P.sprint ? 7 : 0) + (P.lunge > 0 ? 6 : 0);
     if (Math.abs(this.camera.fov - fov) > 0.05) { this.camera.fov = damp(this.camera.fov, fov, 5, dt); this.camera.updateProjectionMatrix(); }
   }

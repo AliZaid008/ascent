@@ -6,7 +6,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, monkeyRig, monkeyPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, shared, glowTexture } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, shared, glowTexture } from '../core/util.js';
 import { Motes, Bursts, godRays } from '../world/underwater.js';
 import { rockGeometry } from '../world/coral.js';
 import { Spark } from '../world/spark.js';
@@ -78,6 +78,7 @@ export class Canopy extends Level {
   constructor(engine) { super(engine, meta); this.grade = meta.grade; this.ambience = 'jungle'; this.musicRoot = 104; }
 
   async build(progress = () => {}) {
+    this.nearU = { value: 2 }; // leaves and bark between you and the camera dissolve
     const hi = this.engine.quality === 'high';
     this.hi = hi;
     const S = this.scene;
@@ -109,8 +110,8 @@ export class Canopy extends Level {
     progress(0.15);
 
     // materials
-    const bark = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
-    const leafMat = addRim(addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), 0.18, 0.7, 0.5), '#e9ffb8', 0.25);
+    const bark = addNearFade(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), this.nearU);
+    const leafMat = addNearFade(addRim(addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), 0.18, 0.7, 0.5), '#e9ffb8', 0.25), this.nearU);
 
     // trees: one trunk per perch, plus a forest around and below the route
     const trunkGeo = trunkGeometry();
@@ -213,7 +214,7 @@ export class Canopy extends Level {
 
     // hanging decor vines that are only scenery
     const dvg = new THREE.CylinderGeometry(0.05, 0.05, 1, 4, 1, true); dvg.translate(0, -0.5, 0);
-    const dvm = addSway(new THREE.MeshStandardMaterial({ color: '#4d6a2c', roughness: 0.9 }), 0.25, 0.8, 0.3);
+    const dvm = addNearFade(addSway(new THREE.MeshStandardMaterial({ color: '#4d6a2c', roughness: 0.9 }), 0.25, 0.8, 0.3), this.nearU);
     const nd = hi ? 260 : 140;
     const dvi = new THREE.InstancedMesh(dvg, dvm, nd);
     for (let i = 0; i < nd; i++) {
@@ -233,7 +234,7 @@ export class Canopy extends Level {
 
     // ferns and roots on the floor
     const fern = fernGeometry();
-    const fernMat = addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }), 0.08, 1.2, 0.6);
+    const fernMat = addNearFade(addSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }), 0.08, 1.2, 0.6), this.nearU);
     const nf = hi ? 900 : 420;
     const fim = new THREE.InstancedMesh(fern, fernMat, nf);
     let k = 0;
@@ -1123,6 +1124,7 @@ export class Canopy extends Level {
     const look = P.pos.clone().add(new THREE.Vector3(-Math.sin(this.camYaw), 0, -Math.cos(this.camYaw)).multiplyScalar(ahead)).add(new THREE.Vector3(0, P.mode === 'hang' ? -0.4 : 0.3, 0));
     this.camLook.lerp(look, 1 - Math.exp(-10 * dt));
     this.camera.lookAt(this.camLook);
+    this.nearU.value = clamp(this.camera.position.distanceTo(P.pos) - 0.9, 0.8, 3.8);
     const fov = 62 + clamp(P.vel.length() - 8, 0, 10) * 1.0;
     if (Math.abs(this.camera.fov - fov) > 0.05) { this.camera.fov = damp(this.camera.fov, fov, 4, dt); this.camera.updateProjectionMatrix(); }
   }

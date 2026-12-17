@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.3
+- The Canopy and the Pack get the same treatment: leaves, ferns and trunks in the canopy, and the tall grass on the
+  savanna, thin out where they come between you and the camera, so the monkey and the bush dog stay in view.
+
 ## 0.17.2
 - Tree trunks, scrub, cacti and loose rock no longer fill the screen when the camera is pressed up against them.
   Whatever sits between you and the camera dissolves, so the Wood, the Dunes and the Cliffs stay readable on a
