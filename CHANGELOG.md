@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.4
+- The Beach, the Surf: the shallows were one sheet of white foam and the chapter opened on a near-white screen. The
+  swash is now a band that runs up the sand and slides back, with clear green water behind it.
+- The River, the Pups: the den clearing sat in deep shade under the forest and the family was hard to see. The
+  trees whose crowns shaded it at midday are gone, so the clearing is in the sun, and the mud of the banks is a
+  little lighter.
+
 ## 0.17.3
 - The Canopy and the Pack get the same treatment: leaves, ferns and trunks in the canopy, and the tall grass on the
   savanna, thin out where they come between you and the camera, so the monkey and the bush dog stay in view.

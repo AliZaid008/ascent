@@ -1313,11 +1313,13 @@ function makeOcean(hi) {
         c += uSunCol * (pow(sd, 260.0) * 2.4 + pow(sd, 24.0) * 0.18);
         // foam: the white water of a breaking crest, and lace where it runs up the sand
         float lace = ns(vW.xz * vec2(1.3, 2.2) + vec2(0.0, uTime * 0.6)) * 0.6 + ns(vW.xz * 4.0 - uTime * 0.3) * 0.4;
-        float shore = smoothstep(0.45, 0.0, vDepth) * (0.5 + 0.5 * sin(uTime * 1.1 + vW.x * 0.08));
+        // the swash is a band that runs up and slides back, with clear water behind it, not a sheet of white
+        float swash = smoothstep(0.15, 0.85, sin(uTime * 1.1 + vW.x * 0.08 + vDepth * 9.0));
+        float shore = smoothstep(0.3, 0.02, vDepth) * (0.3 + 0.7 * swash);
         float foam = clamp(vFoam * 1.3 + shore, 0.0, 1.0);
-        foam = smoothstep(0.35, 0.75, foam * (0.55 + lace * 0.9));
-        vec3 foamC = mix(uSky * 0.5 + vec3(0.55), vec3(0.95), 0.6) + uSunCol * 0.08;
-        c = mix(c, foamC, foam);
+        foam = smoothstep(0.42, 0.85, foam * (0.5 + lace * 0.9));
+        vec3 foamC = mix(uSky * 0.5 + vec3(0.5), vec3(0.9), 0.6) + uSunCol * 0.06;
+        c = mix(c, foamC, foam * 0.9);
         float a = mix(0.45, 0.96, smoothstep(0.0, 2.2, vDepth));
         a = max(a, foam);
         gl_FragColor = vec4(c, a);

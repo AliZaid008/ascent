@@ -33,6 +33,8 @@ const X0 = -62, X1 = 72, AREA = 110;
 const SURF = -0.16;                                   // where a swimming otter's feet sit
 const DEN = (() => { const x = -30; return { x, z: cz(x) + W(x) + 2.4 }; })();
 const DEN_P = V(DEN.x, 0.9, DEN.z);
+const NOON = V(0.3, 0.92, 0.25).normalize();   // the noon sun, as in setMood
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 const DEN_W = V(DEN.x + 0.4, 0, cz(DEN.x) + W(DEN.x) - 0.6);   // the water at the foot of the slide
 const POOL = (() => { const x = 16; return { x, z: cz(x) - W(x) - 1.8, r: 6 }; })();
 const NET = (() => { const x = 24; return { x, z0: cz(x) - 1.5, z1: cz(x) + W(x) - 0.4, y0: -2.3 }; })();
@@ -121,7 +123,7 @@ export class River extends Level {
       const g = new THREE.PlaneGeometry(X1 - X0 + 90, 130, hi ? 300 : 210, hi ? 150 : 105); g.rotateX(-Math.PI / 2);
       g.translate((X0 + X1) / 2, 0, 0);
       const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-      const mud = new THREE.Color('#4a3524'), wet = new THREE.Color('#2e2016'), bed = new THREE.Color('#6e5032'), sand = new THREE.Color('#b08a58'), litter = new THREE.Color('#5a4228'), moss = new THREE.Color('#4f5a26');
+      const mud = new THREE.Color('#5c4330'), wet = new THREE.Color('#3a2a1c'), bed = new THREE.Color('#6e5032'), sand = new THREE.Color('#b08a58'), litter = new THREE.Color('#6b5233'), moss = new THREE.Color('#4f5a26');
       for (let i = 0; i < p.count; i++) {
         const x = p.getX(i), z = p.getZ(i), h = H(x, z);
         p.setY(i, h);
@@ -168,7 +170,10 @@ export class River extends Level {
         // trees on the very edge lean out over the water for the light
         const lean = near ? 0.22 + R() * 0.3 : (R() - 0.5) * 0.1;
         D.position.set(x, y - 0.2, z); D.rotation.set(-side * lean, R() * 6.28, 0, 'XYZ'); D.scale.set(r, h, r); D.updateMatrix();
-        trunks.setMatrixAt(k, D.matrix);
+        // keep the den's clearing in the midday sun: a tree whose crown would throw its shadow there is left out
+        // (its random draws still happen, so everything placed after it stays where it was)
+        const shades = Math.hypot(x - (DEN.x + NOON.x / NOON.y * h), z - (DEN.z + NOON.z / NOON.y * h)) < 5;
+        trunks.setMatrixAt(k, shades ? ZERO : D.matrix);
         trunks.setColorAt(k, tint.setHSL(0.08, 0.12 + R() * 0.1, 0.75 + R() * 0.3));
         const top = V(0, h, 0).applyEuler(D.rotation).add(D.position);
         const clumps = near ? 2 + (R() * 2 | 0) : 3 + (R() * 2 | 0);
@@ -177,7 +182,7 @@ export class River extends Level {
           D.position.copy(top).add(V((R() - 0.5) * s * 1.6, (R() - 0.3) * s * 0.6, (R() - 0.5) * s * 1.6));
           if (near) D.position.z -= side * s * 0.5;
           D.rotation.set(R(), R() * 6, R()); D.scale.set(s, s * (0.55 + R() * 0.25), s); D.updateMatrix();
-          leaves.setMatrixAt(kl, D.matrix); leaves.setColorAt(kl, tint.setHSL(0.24 + R() * 0.06, 0.3, 0.75 + R() * 0.3)); kl++;
+          leaves.setMatrixAt(kl, shades ? ZERO : D.matrix); leaves.setColorAt(kl, tint.setHSL(0.24 + R() * 0.06, 0.3, 0.75 + R() * 0.3)); kl++;
         }
         k++;
       }
@@ -233,8 +238,8 @@ export class River extends Level {
 
     // ---------- the den, the slide and the logs ----------
     {
-      const mudM = new THREE.MeshStandardMaterial({ color: '#3d2a1b', roughness: 0.55, metalness: 0.0 });
-      const mound = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4a3826', roughness: 0.95 }));
+      const mudM = new THREE.MeshStandardMaterial({ color: '#5a412b', roughness: 0.55, metalness: 0.0 });
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#634b34', roughness: 0.95 }));
       mound.scale.set(1.3, 0.75, 0.9); mound.position.set(DEN.x - 0.4, 0.6, DEN.z + 3.4); mound.receiveShadow = true; mound.castShadow = hi; S.add(mound);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24), new THREE.MeshBasicMaterial({ color: '#0b0705' }));
       hole.scale.set(1.2, 0.75, 1); hole.position.set(DEN.x - 0.3, 1.25, DEN.z + 0.9); hole.rotation.x = -0.25; S.add(hole);
@@ -391,7 +396,7 @@ export class River extends Level {
     this.mood = kind;
     const cfg = {
       morning: { sun: [-0.8, 0.32, 0.45], col: '#ffd6a0', int: 2.4, hemi: ['#e6ead6', '#4a3a26', 0.95], fog: ['#d6ccae', 22, 150], zen: '#7aa6bc', hor: '#efe0c0', sh: '#6a4a26', dp: '#120a04', exp: 1.0, under: ['#5a3a18', 0.06], uw: ['#3e2610', '#e6b26a'], motes: '#fff0cc' },
-      noon: { sun: [0.3, 0.92, 0.25], col: '#fff2d8', int: 3.0, hemi: ['#d8ecf0', '#4e4028', 1.0], fog: ['#b9cfc4', 45, 220], zen: '#4f8fb8', hor: '#dfe8dc', sh: '#704e28', dp: '#150c05', exp: 1.0, under: ['#66431f', 0.05], uw: ['#4a2e14', '#f0c072'], motes: '#fff6dc' },
+      noon: { sun: [0.3, 0.92, 0.25], col: '#fff2d8', int: 3.0, hemi: ['#d8ecf0', '#6a5636', 1.15], fog: ['#b9cfc4', 45, 220], zen: '#4f8fb8', hor: '#dfe8dc', sh: '#704e28', dp: '#150c05', exp: 1.0, under: ['#66431f', 0.05], uw: ['#4a2e14', '#f0c072'], motes: '#fff6dc' },
       dusk: { sun: [0.9, 0.12, -0.4], col: '#ff9a5a', int: 2.2, hemi: ['#b7a0b8', '#3a2620', 0.75], fog: ['#c08a6a', 25, 140], zen: '#4c5a86', hor: '#f0a070', sh: '#5a3a22', dp: '#0e0805', exp: 1.02, under: ['#3a2412', 0.07], uw: ['#2a1a0c', '#f09a5a'], motes: '#ffd2a8' },
       night: { sun: [-0.5, 0.6, 0.3], col: '#a8bce8', int: 0.9, hemi: ['#6a7aa8', '#221a18', 0.6], fog: ['#1a2030', 18, 110], zen: '#0e1630', hor: '#34405e', sh: '#2a2420', dp: '#06050a', exp: 1.05, under: ['#1a120c', 0.09], uw: ['#140e0a', '#8a9cc8'], motes: '#cfdcff' },
     }[kind];
