@@ -13,12 +13,13 @@ const MODELS = {
   lizard: { name: 'calango_vanzoi' },
   armadillo: { name: 'tatu_bola' },
   turtle: { name: 'tartaruga_verde' },
-  owl: { name: 'murucututu' },
+  owl: { name: 'murucututu', hide: 'madeira' },
   rat: { name: 'rato_do_mato_lamia' },
   otter: { name: 'ariranha' },
   jaguar: { name: 'onca_pintada' },
   dog: { name: 'cachorro_vinagre' },
   monkey: { name: 'macaco_prego' },
+  parrot: { name: 'arara_azul_de_lear', hide: 'madeira' },
   dolphin: { name: 'Dolphin', rotY: Math.PI / 2 },
 };
 const N = 5000;
@@ -56,7 +57,10 @@ function figure(kind) {
 async function body(id) {
   const m = MODELS[id];
   if (!m) return figure(id);
-  return instance(m.name, { length: SIZE, rotY: m.rotY, shadow: false });
+  const b = await instance(m.name, { length: SIZE, rotY: m.rotY, shadow: false });
+  // perches and branches that come with some models are not part of the animal
+  if (m.hide) b.obj.traverse(o => { if (o.isMesh && o.material?.name?.includes(m.hide)) o.visible = false; });
+  return b;
 }
 
 // Spread points over the surface, weighted by triangle area. Skinned meshes are
@@ -67,7 +71,7 @@ function sample(obj, n) {
   let total = 0;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   obj.traverse(o => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || !o.visible) return;
     if (o.isSkinnedMesh) o.skeleton.update();
     const g = o.geometry, idx = g.index, cnt = idx ? idx.count : g.attributes.position.count;
     const vi = i => idx ? idx.getX(i) : i;

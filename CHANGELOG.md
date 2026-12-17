@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.17.0
+- Form 13, the Cliffs: you are a Lear's macaw in a sandstone canyon in the dry northeast of Brazil. All sixteen
+  forms can now be played.
+- At dawn the flock flies from the roost ledges to the licuri palms, and nobody flies alone. Stay inside the flock
+  as it climbs over the rim and drops back into the canyon. Fall behind and you are on your own; E is a contact call
+  that makes them wait. Halfway there a grey hawk dives on whoever is outside the group.
+- In the morning your mate flies a loop round three stone towers and you fly at its wingtip. Each call means a move
+  is coming, and its head shows which: turn, climb or dive with it, or flap on its wingbeats. Eight moves in step
+  and it shows you the nest hole it found.
+- In the afternoon the flock eats red clay at the foot of the cliff while you keep watch from a dead tree. E is the
+  sky alarm (everyone hides in the fallen rocks), Q the ground alarm (everyone takes off). The wrong call is as bad
+  as none, and calling at parakeets or a rock cavy wears away the flock's trust.
+- Wings are drawn in code with painted feathers, so they fold, flap and flare. The change between forms no longer
+  shows the perch some models come with.
+
 ## 0.16.0
 - Form 12, the Pack: you are a bush dog in the cerrado, a small dog that only hunts in packs. A storm has scattered
   the family through grass taller than you are. Whistle with E and listen: each dog answers from its own side, and

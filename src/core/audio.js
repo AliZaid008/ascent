@@ -298,6 +298,32 @@ class Audio {
     this._tone(f, 'sawtooth', 0.08, 0.025 * v, f * 0.6, 0.3, 0, d);
     this._burst(0.07, 1500, 1.2, 0.06 * v, 'bandpass', 900, d);
   }
+  // macaws: a harsh rolling squawk, pitched per bird
+  squawk(pan = 0, v = 1, pitch = 1) {
+    if (!this.ctx) return;
+    const d = this._pan(pan), f = (620 + Math.random() * 120) * pitch;
+    this._tone(f, 'sawtooth', 0.32, 0.03 * v, f * 0.72, 0.4, 0, d);
+    this._tone(f * 1.51, 'square', 0.28, 0.008 * v, f * 1.1, 0.4, 0.02, d);
+    this._burst(0.3, 1700 * pitch, 2.4, 0.09 * v, 'bandpass', 1100 * pitch, d);
+  }
+  // sky alarm: three sharp rising shrieks, everyone drops into cover
+  alarmSky(pan = 0, v = 1) {
+    if (!this.ctx) return;
+    const d = this._pan(pan);
+    [0, 0.17, 0.34].forEach(t => { this._tone(1500, 'sawtooth', 0.13, 0.03 * v, 2300, 0.3, t, d); this._burst(0.12, 3200, 3, 0.1 * v, 'bandpass', 4200, d, t); });
+  }
+  // ground alarm: a low grating rattle, everyone goes up
+  alarmGround(pan = 0, v = 1) {
+    if (!this.ctx) return;
+    const d = this._pan(pan);
+    for (let i = 0; i < 7; i++) { this._tone(340, 'sawtooth', 0.07, 0.03 * v, 290, 0.2, i * 0.075, d); this._burst(0.06, 900, 1.5, 0.08 * v, 'bandpass', 700, d, i * 0.075); }
+  }
+  // small parakeets passing over: quick thin chatter
+  chatter(pan = 0, v = 1) {
+    if (!this.ctx) return;
+    const d = this._pan(pan);
+    for (let i = 0; i < 6; i++) { const f = 2400 + Math.random() * 900; this._tone(f, 'triangle', 0.06, 0.012 * v, f * 1.3, 0.3, i * 0.09 + Math.random() * 0.04, d); }
+  }
   // peccaries clacking their teeth
   clack() { if (!this.ctx) return; for (let i = 0; i < 4 + (Math.random() * 4 | 0); i++) this._burst(0.025, 2600 + Math.random() * 900, 2, 0.11, 'bandpass', null, null, i * (0.06 + Math.random() * 0.03)); }
   growl(v = 0.12) { this._tone(70, 'sawtooth', 0.9, v * 0.4, 58, 0.3); this._burst(0.8, 180, 1.2, v, 'bandpass', 120); }
