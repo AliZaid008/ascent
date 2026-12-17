@@ -7,8 +7,30 @@ const loader = new GLTFLoader();
 const cache = new Map();
 
 export function load(name) {
-  if (!cache.has(name)) cache.set(name, loader.loadAsync(`assets/models/${name}.glb`));
+  if (!cache.has(name)) cache.set(name, loader.loadAsync(`assets/models/${name}.glb`).then(g => { fixSkins(g.scene); return g; }));
   return cache.get(name);
+}
+
+// Some exported skins leave a few vertices with no weights at all, which skins them to NaN.
+// Bind each of those to the nearest bone in the rest pose.
+function fixSkins(scene) {
+  scene.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  scene.traverse(o => {
+    if (!o.isSkinnedMesh) return;
+    const g = o.geometry, sw = g.attributes.skinWeight, si = g.attributes.skinIndex, pos = g.attributes.position;
+    let bonePos = null;
+    for (let i = 0; i < sw.count; i++) {
+      const sum = sw.getX(i) + sw.getY(i) + sw.getZ(i) + sw.getW(i);
+      if (sum > 1e-4) { if (Math.abs(sum - 1) > 1e-3) sw.setXYZW(i, sw.getX(i) / sum, sw.getY(i) / sum, sw.getZ(i) / sum, sw.getW(i) / sum); continue; }
+      if (!bonePos) bonePos = o.skeleton.bones.map(b => b.getWorldPosition(new THREE.Vector3()));
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      let best = 0, bd = Infinity;
+      bonePos.forEach((b, k) => { const d = b.distanceToSquared(v); if (d < bd) { bd = d; best = k; } });
+      si.setXYZW(i, best, 0, 0, 0); sw.setXYZW(i, 1, 0, 0, 0);
+    }
+    sw.needsUpdate = si.needsUpdate = true;
+  });
 }
 
 // A fresh, independently animatable copy of a loaded model.

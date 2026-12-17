@@ -81,6 +81,14 @@ class Audio {
       // distant machinery: a clank or a hiss every few seconds
       const iv = setInterval(() => { const r = Math.random(); if (r < 0.35) this.thud?.(0.25); else if (r < 0.55) this.creak?.(); }, 2300);
       stopFns.push(() => clearInterval(iv));
+    } else if (kind === 'city') {
+      // a river quarter after the water: lapping, a far road, birds by day and crickets after dark
+      const lap = noise(this.brownBuf, 'bandpass', 260, 0.8, 0.5);
+      const lfo = c.createOscillator(); const lg = c.createGain(); lfo.frequency.value = 0.21; lg.gain.value = 0.25; lfo.connect(lg).connect(lap.g.gain); lfo.start(); nodes.push(lfo);
+      noise(this.brownBuf, 'lowpass', 140, 0.7, 0.42);
+      noise(this.noiseBuf, 'bandpass', 1400, 0.4, 0.012);
+      const iv = setInterval(() => { const r = Math.random(); if (this.night) { if (r < 0.7) this.insect(); } else if (r < 0.45) this.bird(); else if (r < 0.52) this.whistle(900 + Math.random() * 500, true); }, 1300);
+      stopFns.push(() => clearInterval(iv));
     } else if (kind === 'hum') {
       noise(this.brownBuf, 'lowpass', 120, 0.7, 0.6);
       const o = c.createOscillator(); o.frequency.value = 55; const g = c.createGain(); g.gain.value = 0.05; o.connect(g).connect(out); o.start(); nodes.push(o);
@@ -167,6 +175,9 @@ class Audio {
   clank(v = 1) { [340, 517, 731, 1120].forEach((f, i) => this._tone(f * (0.97 + Math.random() * 0.06), 'triangle', 0.5 - i * 0.08, 0.09 * v, null, 0.45)); this._burst(0.08, 1800, 1, 0.3 * v, 'bandpass', 600); }
   powerUp() { this._tone(70, 'sawtooth', 0.9, 0.05, 260, 0.3); this._tone(140, 'sine', 0.9, 0.08, 520, 0.4); }
   scan() { this._tone(1500, 'sine', 0.55, 0.07, 420, 0.6); this._tone(3000, 'sine', 0.12, 0.03, null, 0.6, 0.02); }
+  drain() { this._burst(4, 260, 0.5, 0.35, 'lowpass', 90); this._burst(3, 900, 0.4, 0.12, 'bandpass', 400); }
+  cheer() { for (let i = 0; i < 7; i++) setTimeout(() => this._burst(1.6 + Math.random(), 700 + Math.random() * 900, 0.5, 0.06, 'bandpass', 500), i * 120); [0, 500, 1100].forEach(d => setTimeout(() => this.whistle(1500 + Math.random() * 600), d)); }
+  voice(f = 300) { for (let i = 0; i < 3; i++) { const g = f * (0.9 + Math.random() * 0.3); this._tone(g, 'triangle', 0.14, 0.025, g * (0.8 + Math.random() * 0.4), 0.4, i * 0.15); } }
   beep(f = 880) { this._tone(f, 'square', 0.07, 0.03, null, 0.1); }
 }
 

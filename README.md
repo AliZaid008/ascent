@@ -50,11 +50,12 @@ assets/models/    creature models
 
 ## Credits
 
-- Sea creatures, the three mechs and the people in the drawing office are by [Quaternius](https://quaternius.com)
+- Sea creatures, the three mechs, the people in the drawing office and everyone in the city are by [Quaternius](https://quaternius.com)
   (Ultimate Sea Creatures, Animated Mech Pack, Modular Men and Women), all CC0.
 - Lizard, capuchin and tamarin from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
   by kayquer, CC0. They ship unrigged; `src/core/rig.js` builds a skeleton for them when the level loads.
 - [three.js](https://threejs.org), MIT licence.
+- The city's walls, shutters, signs and palms are painted in code when the level loads; there are no texture files.
 - Fonts from Google Fonts: Big Shoulders Display, Inter Tight, JetBrains Mono.
 
 All sound and music is synthesised in the browser at runtime.

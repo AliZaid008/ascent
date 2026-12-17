@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0
+- Form 06, the City: the morning after a flood in the old river quarter. Listen for the people the water trapped,
+  talk a frightened girl down from a balcony, lever open a jammed shop shutter and get a pump running again.
+- At noon the four of you carry a beam to bridge the canal, work the two sluice wheels together and cross the old ford
+  on the stones the water uncovers.
+- At dusk you climb the clock tower with a boost from a friend, up the scaffold and the drain pipe, and switch the
+  quarter's power back on. The lights spread out street by street, and lanterns go up from the square.
+- People you help follow you and take on jobs when you ask (Q). Calm (hold C) lets you move gently near someone scared.
+- Mornings, noon, dusk and night each have their own sky, light, fog and colour grade.
+- Keepsakes from the flood float in the water in all three chapters.
+- The HUD steps aside during cutscenes so the letterbox shots read clean.
+
 ## 0.6.0
 - Form 05, the Foundry: wake up in a dark hall, scan for the three power junctions and hack them to bring the lights
   back, slip past the sentries on the production line to open three security gates, then climb to the drawing office

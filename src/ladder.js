@@ -10,6 +10,6 @@ export const LADDER = [
     text: 'Back to the sea with a bigger brain. Navigate black water by sound alone, guide your pod and watch your breath.' },
   { id: 'robot', name: 'Robot', place: 'The Foundry', move: 'Hack', gift: 'Logic', load: () => import('./levels/foundry.js').then(m => m.Foundry),
     text: 'Pure reasoning in a steel body. Hack doors, solve logic locks, and find out who built you.' },
-  { id: 'human', name: 'Human', place: 'The City', move: 'Cooperate', gift: 'Understanding', load: null,
+  { id: 'human', name: 'Human', place: 'The City', move: 'Cooperate', gift: 'Understanding', load: () => import('./levels/city.js').then(m => m.City),
     text: 'The one thing the machines could not do. Bring every gift together and win by working with people, not over them.' },
 ];

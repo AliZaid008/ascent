@@ -161,6 +161,8 @@ body.cine #bars i { transform: none; }
 
 /* ---------- HUD ---------- */
 #hud { pointer-events: none; z-index: 20; }
+#hud .hud-tl, #hud .hud-tr, #hud .hud-bl, #hud .hud-br, #hud .hud-prompt { transition: opacity .6s var(--ease-io); }
+body.cine #hud .hud-tl, body.cine #hud .hud-tr, body.cine #hud .hud-bl, body.cine #hud .hud-br, body.cine #hud .hud-prompt { opacity: 0; }
 .hud-tl { position: absolute; left: 28px; top: 26px; max-width: 460px; }
 .chip { display: inline-flex; align-items: stretch; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: 18px; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .35)); }
 .chip b { background: var(--amber); color: var(--ink); padding: 5px 10px; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); }
