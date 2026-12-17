@@ -6,7 +6,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, armadilloRig, armadilloPose, quadRig, quadPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, shared, glowTexture, ease } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addGroundDetail, shared, glowTexture, ease } from '../core/util.js';
 import { Motes, Bursts, skyDome } from '../world/underwater.js';
 import { rockGeometry } from '../world/coral.js';
 import { Spark } from '../world/spark.js';
@@ -224,7 +224,7 @@ export class Scrub extends Level {
       col.set([c.r, c.g, c.b], i * 3);
     }
     tg.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    const tmat = addBurn(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), this.fu, false);
+    const tmat = addGroundDetail(addBurn(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), this.fu, false), { strength: 0.2, stones: 0.5 });
     this.terrain = new THREE.Mesh(tg, tmat); this.terrain.receiveShadow = true; S.add(this.terrain);
     progress(0.2);
 

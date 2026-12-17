@@ -6,7 +6,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, lizardRig, lizardPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, shared, glowTexture } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, addGroundDetail, shared, glowTexture } from '../core/util.js';
 import { Motes, Bursts } from '../world/underwater.js';
 import { rockGeometry } from '../world/coral.js';
 import { Spark } from '../world/spark.js';
@@ -93,7 +93,7 @@ export class Dunes extends Level {
     tg.computeVertexNormals();
     tg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(tp.count * 3), 3));
     this.tgeo = tg;
-    const tmat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: false });
+    const tmat = addGroundDetail(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: false }), { strength: 0.16, stones: 0.35 });
     addSandSparkle(tmat);
     this.terrain = new THREE.Mesh(tg, tmat); this.terrain.receiveShadow = true; S.add(this.terrain);
     progress(0.3);

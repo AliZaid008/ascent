@@ -5,7 +5,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, quadRig, quadPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, shared, glowTexture } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, addGroundDetail, shared, glowTexture } from '../core/util.js';
 import { Motes, Bursts, skyDome } from '../world/underwater.js';
 import { Spark } from '../world/spark.js';
 import { trunkGeometry, leafClump, palmTree } from './canopy.js';
@@ -82,7 +82,7 @@ export class Pack extends Level {
         col.set([c.r, c.g, c.b], i * 3);
       }
       g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
-      const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); ground.receiveShadow = true; S.add(ground);
+      const ground = new THREE.Mesh(g, addGroundDetail(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), { strength: 0.2, stones: 0.3 })); ground.receiveShadow = true; S.add(ground);
       // the creek
       const wg = new THREE.PlaneGeometry(AREA * 2, 22, 120, 1); wg.rotateX(-Math.PI / 2);
       const wp = wg.attributes.position; for (let i = 0; i < wp.count; i++) wp.setZ(i, wp.getZ(i) + creekZ(wp.getX(i)));

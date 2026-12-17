@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.14
+- The same ground detail on the lizard's canyon floor, the armadillo's scrub and the bush dogs' savanna (lighter on the sand).
+
 ## 0.17.13
 - New ground detail for big flat terrain: soft mottling, grit and scattered small stones that fade out with distance.
 - Macaw: the canyon floor uses it, and the clay lick reads as a deeper red patch.
