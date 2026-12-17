@@ -143,7 +143,7 @@ export class Granary extends Level {
     const crateTex = plankTexture('#8a6440', 256, 256, 4, 21);
     const crateMat = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.85 });
     const burlap = burlapTexture();
-    const sackMat = new THREE.MeshStandardMaterial({ map: burlap, roughness: 1, color: '#c9b08a' });
+    const sackMat = new THREE.MeshStandardMaterial({ map: burlap, bumpMap: burlap, bumpScale: 2, roughness: 1, color: '#c9b08a' });
     const binMat = new THREE.MeshStandardMaterial({ map: plankDark, roughness: 0.9, color: '#a08068' });
     const barrelMat = new THREE.MeshStandardMaterial({ map: plank, roughness: 0.8, color: '#9a7a5a' });
     const hoopMat = new THREE.MeshStandardMaterial({ color: '#2e2c2a', roughness: 0.5, metalness: 0.7 });
@@ -187,9 +187,11 @@ export class Granary extends Level {
         const n = b.kind === 'sack' ? 1 : Math.max(2, Math.round(b.w / 0.9));
         for (let i = 0; i < n; i++) {
           const s = new THREE.Mesh(sackGeometry(i * 7 + b.x), sackMat);
+          s.add(sackTie(sackMat));
           const w = b.w / n;
-          s.scale.set(w * 0.56, h * 0.62, b.d * 0.52);
-          s.position.set(-b.w / 2 + w * (i + 0.5), h * 0.5, (R() - 0.5) * 0.1); s.rotation.y = (R() - 0.5) * 0.3;
+          s.scale.set(w * 0.5, h * 0.7, b.d * 0.5);
+          s.castShadow = hi; s.receiveShadow = true;
+          s.position.set(-b.w / 2 + w * (i + 0.5), h * 0.48, (R() - 0.5) * 0.1); s.rotation.y = (i % 2 ? Math.PI : 0) + (R() - 0.5) * 0.3; // ties alternate ends
           g.add(s);
         }
         m = g;
@@ -407,7 +409,7 @@ export class Granary extends Level {
     const cfg = {
       night: { sun: [-1, 0.55, 0.15], col: '#a9c0ff', int: 1.5, hemi: ['#7d90c0', '#2a1e16', 0.62], fog: '#0b0d12', gap: '#bcd0ff', lamp: 26, ray: 0.17, rayC: '#b8ccff', exp: 1.05, motes: '#ffe2b0' },
       day: { sun: [-1, 0.62, 0.2], col: '#ffd9a0', int: 3.2, hemi: ['#ffe9c8', '#5a3c26', 0.95], fog: '#2a2018', gap: '#fff2cf', lamp: 0, ray: 0.34, rayC: '#ffdca0', exp: 1.0, motes: '#fff0c8' },
-      storm: { sun: [-1, 0.5, 0.2], col: '#90a4c8', int: 0.12, hemi: ['#6a7a9c', '#2a2420', 0.55], fog: '#06070a', gap: '#3a4660', lamp: 0, ray: 0.0, rayC: '#9fb6ff', exp: 1.1, motes: '#9fb6c8' },
+      storm: { sun: [-1, 0.5, 0.2], col: '#9fb2d6', int: 0.95, hemi: ['#7c8fb8', '#30302e', 1.05], fog: '#0e131c', gap: '#5a6a90', lamp: 0, ray: 0.09, rayC: '#9fb6ff', exp: 1.1, motes: '#9fb6c8' },
       dawn: { sun: [-1, 0.35, 0.4], col: '#ffc28a', int: 2.6, hemi: ['#ffd8b8', '#4a3226', 0.75], fog: '#241a16', gap: '#ffe0b8', lamp: 0, ray: 0.42, rayC: '#ffc890', exp: 1.0, motes: '#ffe6c4' },
     }[kind];
     this.moodCfg = cfg;
@@ -529,8 +531,8 @@ export class Granary extends Level {
     else this.sun.position.copy(this.sunDir).multiplyScalar(40);
     // a warm fill that follows you so you never vanish into the dark
     this.fill.position.copy(P.pos).add(V(0, 1.2, 0)).addScaledVector(V(Math.sin(this.camYaw), 0, Math.cos(this.camYaw)), 0.9);
-    this.fill.intensity = this.mood === 'storm' ? 5 : this.mood === 'night' ? 1.8 : 0;
-    this.fill.color.set(this.mood === 'storm' ? '#a9bedc' : '#ff9a4a'); this.fill.distance = this.mood === 'storm' ? 9 : 10;
+    this.fill.intensity = this.mood === 'storm' ? 6 : this.mood === 'night' ? 1.8 : 0;
+    this.fill.color.set(this.mood === 'storm' ? '#a9bedc' : '#ff9a4a'); this.fill.distance = this.mood === 'storm' ? 11 : 10;
     const u = this.engine.grade.uniforms;
     const pp = P.pos.clone().add(V(0, 0.2, 0)).project(this.camera);
     u.uFocus.value = damp(u.uFocus.value, clamp(pp.y * 0.5 + 0.5, 0.25, 0.75), 6, dt);
@@ -1004,10 +1006,10 @@ export class Granary extends Level {
     }
     this.flash = Math.max(0, this.flash - dt * 2.2);
     const f = this.flash > 0.6 ? 1 : this.flash > 0.4 ? 0.2 : this.flash > 0.2 ? 0.8 : this.flash;
-    this.hemi.intensity = 0.55 + f * 1.2;
+    this.hemi.intensity = 1.05 + f * 1.2;
     this.bolt.intensity = f * 2.4;
-    this.sun.intensity = 0.12 + f * 4;
-    this.gapMat.color.setRGB(0.23 + f * 0.7, 0.27 + f * 0.7, 0.38 + f * 0.6);
+    this.sun.intensity = 0.95 + f * 4;
+    this.gapMat.color.setRGB(0.35 + f * 0.6, 0.42 + f * 0.55, 0.56 + f * 0.44);
   }
 
   pupsUpdate(dt, t) {
@@ -1230,19 +1232,38 @@ function grainHeadGeometry() {
 }
 
 function sackGeometry(seed) {
-  const g = new THREE.SphereGeometry(1, 20, 14);
+  // a full grain sack lying on its side: boxy, slumped at the shoulders,
+  // gathered and tied at one end, with folds pulled across the cloth
+  const g = new THREE.SphereGeometry(1, 36, 22);
   const p = g.attributes.position, n = makeNoise(31 + (seed | 0));
+  const sq = v => Math.sign(v) * Math.pow(Math.abs(v), 0.55);
   for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    // squarer than a ball, sagging, with lumps of grain under the cloth
-    const k = 1 + 0.18 * (1 - Math.abs(y));
-    x *= k; z *= k * 0.95;
-    if (y < 0) y *= 0.75;
-    const w = n.n3 ? n.n3(x * 2, y * 2, z * 2) : n.n2(x * 2 + z, y * 2);
-    const s = 1 + w * 0.06;
-    p.setXYZ(i, x * s, y * s, z * s);
+    let x = sq(p.getX(i)), y = sq(p.getY(i)), z = sq(p.getZ(i));
+    // the belly sags: top drops toward the ends, the base sits flat
+    if (y > 0) y *= 0.86 - 0.22 * x * x;
+    else y = Math.max(y * 0.8, -0.66);
+    // the tied end gathers in and pokes out a little
+    const f = clamp((x - 0.62) / 0.38, 0, 1), ff = f * f * (3 - 2 * f);
+    y = y * (1 - 0.62 * ff) + ff * 0.08; z *= 1 - 0.62 * ff; x += ff * 0.12;
+    // the other end is folded flat with corners
+    if (x < -0.7) { z *= 1 + (-0.7 - x) * 0.5; y *= 1 - (-0.7 - x) * 0.9; }
+    // folds run diagonally across the cloth, deeper near the gathered end
+    const fold = Math.sin(x * 9 + z * 3 + n.n2(x * 2, z * 2 + seed) * 3) * (0.012 + ff * 0.05) * (1 - Math.abs(y));
+    const lump = n.n2(x * 2.4 + z * 1.3, y * 2.2 + seed * 0.1) * 0.05;
+    const s = 1 + lump;
+    p.setXYZ(i, x * s, y * s + fold, z * s + fold * 0.6);
   }
   g.computeVertexNormals();
+  return g;
+}
+
+const _tieMat = new THREE.MeshStandardMaterial({ color: '#6b5232', roughness: 0.95 });
+function sackTie(sackMat) {
+  const g = new THREE.Group();
+  const knot = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 6, 14), _tieMat);
+  knot.rotation.y = Math.PI / 2; knot.position.set(1.0, 0.08, 0); g.add(knot);
+  const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.28, 9, 1, true), sackMat);
+  tuft.rotation.z = Math.PI / 2; tuft.position.set(1.22, 0.1, 0); g.add(tuft);
   return g;
 }
 

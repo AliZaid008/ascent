@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.1
+- The Granary, Lights Out: the storm was close to black. Moonlight through the gaps in the boards now lights the
+  floor in a cold blue, so you can read the room between flashes without the chapter losing its dark.
+- Grain sacks are proper sacks now: square shoulders, a flat base, folds in the cloth and a tied neck at one end.
+- The Cliffs, Voice: the watch perch is the end of a branch that leans out over the clay lick, so the dead trunk
+  no longer cuts across the view, and the camera starts closer in on the flock.
+
 ## 0.17.0
 - Form 13, the Cliffs: you are a Lear's macaw in a sandstone canyon in the dry northeast of Brazil. All sixteen
   forms can now be played.

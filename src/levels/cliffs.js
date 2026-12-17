@@ -273,13 +273,14 @@ export class Cliffs extends Level {
       }
       const barkM = new THREE.MeshStandardMaterial({ color: '#b7aea0', roughness: 0.9 });
       const t = new THREE.Group(); t.position.copy(SNAG);
-      const main = [V(0, -0.3, 0), V(0.2, 1.1, 0.1), V(-0.1, 2.3, -0.2), V(0.15, 3.5, 0)];
+      const main = [V(0, -0.3, 0), V(0.2, 1.1, 0.1), V(-0.1, 2.3, -0.2), V(0.1, 3.0, 0)];
       t.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(main), 14, 0.2, 7), barkM));
       t.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.1, 2.0, -0.2), V(-0.9, 2.7, 0.2), V(-1.5, 3.0, 0.6)]), 8, 0.08, 5), barkM));
-      t.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.2, 1.4, 0.1), V(1.1, 2.0, -0.3), V(1.6, 2.6, -0.4)]), 8, 0.07, 5), barkM));
+      t.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.15, 1.6, 0.05), V(0.9, 2.5, -0.2), V(1.6, 3.15, -0.4), V(1.9, 3.3, -0.5)]), 10, 0.08, 6), barkM));
       t.traverse(o => { if (o.isMesh) o.castShadow = hi; });
       S.add(t);
-      this.snagP = SNAG.clone().add(V(0.15, 3.55, 0));
+      // the watch perch is the end of the branch that leans out over the lick
+      this.snagP = SNAG.clone().add(V(1.75, 3.33, -0.46));
       this.lickSpots = []; this.hideSpots = [];
       for (let i = 0; i < 8; i++) {
         const a = (i / 7 - 0.5) * 2.2, r = 3.2 + (i % 2) * 1.6;
@@ -490,7 +491,7 @@ export class Cliffs extends Level {
       this.sit(P, { p: this.snagP, yaw: Math.PI / 2 + 0.3 });
       this.flock.forEach((b, i) => { this.stand(b, this.lickSpots[i]); b.yaw = -Math.PI / 2 + (Math.random() - 0.5) * 1.2; b.home = this.lickSpots[i]; b.eatT = Math.random() * 3; });
       this.voice = { clay: 0, trust: 1, lost: 0, state: 'eat', stateT: 0, queue: ['hawk', 'parakeets', 'fox', 'moco', 'hawk'], threats: [], firsts: {}, cool: 0, n: 0, last: [], falseN: 0 };
-      this.camYaw = Math.atan2(-(LICK.x - SNAG.x), -(LICK.z - SNAG.z)) + 0.35; this.camPitch = -0.3; P.yaw = this.camYaw;
+      this.camYaw = Math.atan2(-(LICK.x - SNAG.x), -(LICK.z - SNAG.z)) + 0.3; this.camPitch = -0.5; P.yaw = this.camYaw;
       ui.hud.chapter('III · Voice');
       await ui.card('III', 'Voice', 'The flock is down at the clay lick, heads in the red bank, eating the clay that helps them stomach bitter seeds. Someone keeps watch. Today it is you. Danger from the sky and danger from the ground need different calls, and a wrong call is as bad as none.');
       ui.hud.obj('Keep watch while the flock eats');
@@ -1307,9 +1308,9 @@ export class Cliffs extends Level {
       const pivot = P.pos.clone().add(V(0, 0.45, 0));
       const dir = V(-Math.sin(this.camYaw) * Math.cos(this.camPitch), Math.sin(this.camPitch), -Math.cos(this.camYaw) * Math.cos(this.camPitch));
       const z = this.zoom;
-      want = pivot.clone().addScaledVector(dir, -lerp(2.4, 0.9, z)).addScaledVector(rightOf(this.camYaw), lerp(0.75, 0.25, z)).add(V(0, lerp(0.75, 0.3, z), 0));
+      want = pivot.clone().addScaledVector(dir, -lerp(2.1, 0.9, z)).addScaledVector(rightOf(this.camYaw), lerp(0.7, 0.25, z)).add(V(0, lerp(0.7, 0.3, z), 0));
       look = pivot.clone().addScaledVector(dir, 30);
-      fov = lerp(58, 22, z);
+      fov = lerp(46, 20, z);
       this.camera.position.lerp(want, 1 - Math.exp(-12 * dt));
       this.camLook.lerp(look, 1 - Math.exp(-16 * dt));
       this.camera.lookAt(this.camLook);
