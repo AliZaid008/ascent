@@ -30,7 +30,7 @@ kbd { font-family: var(--mono); font-size: .72em; font-weight: 700; padding: .18
 .screen { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s var(--ease), visibility 0s linear .55s; z-index: 10; }
 .screen.on { opacity: 1; visibility: visible; transition: opacity .55s var(--ease); }
 .title-shade { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(8, 14, 16, .86) 0%, rgba(8, 14, 16, .55) 38%, rgba(8, 14, 16, 0) 70%), linear-gradient(0deg, rgba(8, 14, 16, .7), transparent 30%); }
+  background: linear-gradient(90deg, rgba(8, 14, 16, .86) 0%, rgba(8, 14, 16, .55) 38%, rgba(8, 14, 16, 0) 70%), linear-gradient(0deg, rgba(8, 14, 16, .7), transparent 30%), radial-gradient(ellipse 28% 38% at 90% 82%, rgba(8, 14, 16, .5), transparent 75%); }
 .title-shade.strong { background: linear-gradient(90deg, rgba(8, 14, 16, .92) 0%, rgba(8, 14, 16, .78) 50%, rgba(8, 14, 16, .55) 100%); backdrop-filter: blur(3px); }
 .title-shade.red { background: radial-gradient(ellipse at center, rgba(60, 10, 6, .55), rgba(10, 4, 4, .92)); backdrop-filter: blur(4px) saturate(.6); }
 
@@ -105,7 +105,7 @@ body.cine #bars i { transform: none; }
 #title.on .menu .mi:nth-child(1) { animation-delay: .45s } #title.on .menu .mi:nth-child(2) { animation-delay: .53s } #title.on .menu .mi:nth-child(3) { animation-delay: .61s }
 @keyframes slidein { to { opacity: 1; transform: none; } }
 .title-right { position: absolute; right: clamp(28px, 5vw, 80px); bottom: 84px; text-align: right; }
-.rank-num { font-family: var(--display); font-weight: 900; font-size: 96px; line-height: .9; }
+.rank-num { font-family: var(--display); font-weight: 900; font-size: 96px; line-height: .9; margin-top: 10px; }
 .rank-num i { font-style: normal; font-size: .45em; color: var(--dim); margin-left: 4px; }
 .rank-bar { display: flex; gap: 4px; justify-content: flex-end; margin: 10px 0 8px; }
 .rank-bar b { width: 26px; height: 6px; background: var(--line); transform: skewX(-20deg); }
@@ -122,7 +122,7 @@ body.cine #bars i { transform: none; }
 
 /* ---------- ladder ---------- */
 .ladder-wrap { position: absolute; inset: 100px clamp(24px, 4vw, 56px) 40px; display: grid; grid-template-columns: minmax(320px, 1fr) minmax(340px, 1.05fr); gap: clamp(24px, 4vw, 72px); z-index: 1; }
-#ladder { list-style: none; display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; scrollbar-width: thin; }
+#ladder { list-style: none; display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; scrollbar-width: thin; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 56px); mask-image: linear-gradient(to bottom, transparent 0, #000 56px); }
 #ladder li { position: relative; display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; padding: 14px 16px 14px 0; border-top: 1px solid var(--line); cursor: pointer; transition: background .3s, padding .35s var(--ease); }
 #ladder li .n { font-family: var(--display); font-weight: 900; font-size: 36px; color: var(--dim); padding-left: 12px; transition: color .3s; }
 #ladder li .nm { font-family: var(--display); font-weight: 800; font-size: 30px; text-transform: uppercase; letter-spacing: .04em; line-height: 1; }

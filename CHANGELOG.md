@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.9
+- Title screen: the ladder line said every form was open while the ladder itself showed them locked. It now
+  counts the forms you can actually play. The cleared count has room under its label and a soft shade behind it,
+  and the build tag shows the real version.
+- The ladder list fades out under the top bar instead of cutting a row in half.
+
 ## 0.17.8
 - The Cliffs, Voice: the fallen blocks at the foot of the clay bank were big enough to hide half the flock from the
   watch branch. They are smaller now, and the whole lick is in view.

@@ -80,7 +80,7 @@ function refreshTitle() {
   const next = nextPlayable();
   $('begin-label').textContent = cleared ? 'Continue' : 'Play';
   $('begin-sub').textContent = `${numStr(next)} · ${LADDER[next].place}`;
-  $('ladder-sub').textContent = `${LADDER.filter(f => f.load).length} forms open`;
+  { const open = LADDER.filter((f, i) => canPlay(i)).length; $('ladder-sub').textContent = open >= LADDER.length ? `All ${LADDER.length} forms open` : `${open} of ${LADDER.length} open`; }
 }
 function nextPlayable() {
   const records = settings.get('records');
