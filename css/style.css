@@ -162,6 +162,8 @@ body.cine #bars i { transform: none; }
 /* ---------- HUD ---------- */
 #hud { pointer-events: none; z-index: 20; }
 #hud .hud-tl, #hud .hud-tr, #hud .hud-bl, #hud .hud-br, #hud .hud-prompt { transition: opacity .6s var(--ease-io); }
+/* the pause, fail and clear screens own the frame: the play HUD steps back under them */
+body:has(#pause.on, #fail.on, #end.on) #hud > * { opacity: 0 !important; transition: opacity .25s; }
 body.cine #hud .hud-tl, body.cine #hud .hud-tr, body.cine #hud .hud-bl, body.cine #hud .hud-br, body.cine #hud .hud-prompt { opacity: 0; }
 .hud-tl { position: absolute; left: 28px; top: 26px; max-width: 460px; }
 .chip { display: inline-flex; align-items: stretch; font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: 18px; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .35)); }

@@ -312,6 +312,8 @@ $('fail-forms').onclick = () => { ui.show('fail', false); showTitle(); showForms
 // ---------- clear ----------
 async function complete() {
   const f = LADDER[levelIndex];
+  // out of play first: letting go of the pointer below would otherwise open the pause menu over the results
+  if (level) level.state = 'cleared';
   input.enabled = false;
   document.exitPointerLock?.();
   const stars = level.stars();

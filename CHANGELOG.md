@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.10
+- Clearing a form could open the pause menu on top of the results, because releasing the mouse pointer read as a
+  pause. The level leaves play before the pointer is let go, so the results screen shows on its own.
+- The play meters, objective and hint step back while the pause, fail and results screens are up. On smaller
+  windows they used to sit on top of the menu text.
+
 ## 0.17.9
 - Title screen: the ladder line said every form was open while the ladder itself showed them locked. It now
   counts the forms you can actually play. The cleared count has room under its label and a soft shade behind it,
