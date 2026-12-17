@@ -38,6 +38,8 @@ const STUCK = [{ x: -6, z: 44, kind: 'flip' }, { x: 8, z: 27, kind: 'net' }, { x
 export function H(x, z) {
   let h = z > 0 ? z * 0.045 + sstep(78, 104, z) * 5.5 + nz.fbm(x * 0.03, z * 0.03, 3) * sstep(70, 98, z) * 3.2 : Math.max(z * 0.075, -7.5);
   h -= sstep(-104, -150, z) * 40;
+  // keep the surf floor under water a few metres out, so no sandbars poke through between waves
+  h -= sstep(0, -4, z) * 0.32;
   h += nz.n2(x * 0.05, z * 0.05) * (z > -20 ? 0.28 : 0.6);
   h += Math.sin(x * 0.9 + z * 0.35 + nz.n2(x * 0.1, z * 0.1) * 3) * 0.025 * sstep(-40, -4, z);
   h -= 0.35 * Math.exp(-((x - NEST.x) ** 2 + (z - NEST.z) ** 2) / 2);
@@ -1268,7 +1270,7 @@ function makeOcean(hi) {
     vertexShader: `#include <fog_pars_vertex>
       uniform float uTime; uniform vec4 uCrest[6];
       attribute float aDepth;
-      varying vec3 vW; varying float vDepth; varying float vFoam; varying vec3 vN;
+      varying vec3 vW; varying float vDepth; varying float vFoam; varying vec3 vN; varying float vThick;
       float wave(vec2 p, float dep, out float foam) {
         float h = sin(p.y*0.21 + uTime*1.1 + sin(p.x*0.05)*1.5)*0.12 + sin(p.x*0.13 + p.y*0.07 - uTime*0.8)*0.07 + sin(p.x*0.41 - p.y*0.33 + uTime*1.7)*0.025;
         foam = 0.0;
@@ -1291,14 +1293,14 @@ function makeOcean(hi) {
         float hx = wave(p.xz + vec2(e, 0.0), aDepth, f2), hz = wave(p.xz + vec2(0.0, e), aDepth, f2);
         vN = normalize(vec3(h - hx, e, h - hz));
         p.y += h;
-        vFoam = f; vDepth = aDepth;
+        vFoam = f; vDepth = aDepth; vThick = aDepth + h;
         vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz;
         vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
     fragmentShader: `#include <fog_pars_fragment>
       uniform float uTime; uniform vec3 uShallow, uDeep, uSky, uHor, uSunDir, uSunCol;
-      varying vec3 vW; varying float vDepth; varying float vFoam; varying vec3 vN;
+      varying vec3 vW; varying float vDepth; varying float vFoam; varying vec3 vN; varying float vThick;
       float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
       void main(){
@@ -1323,6 +1325,8 @@ function makeOcean(hi) {
         c = mix(c, foamC, foam * 0.9);
         float a = mix(0.45, 0.96, smoothstep(0.0, 2.2, vDepth));
         a = max(a, foam);
+        // water a few millimetres thick over the sand thins out to nothing instead of ending in a hard line
+        a *= smoothstep(-0.04, 0.16, vThick);
         gl_FragColor = vec4(c, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -1343,7 +1347,7 @@ function addRipples(mat) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRipW;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRipW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vRipW;
+      varying vec3 vRipW; uniform float uSwT;
       float rh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
       float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(rh(i), rh(i+vec2(1,0)), f.x), mix(rh(i+vec2(0,1)), rh(i+vec2(1,1)), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -1351,7 +1355,15 @@ function addRipples(mat) {
         float rip = sin(p.x * 5.0 + p.y * 1.4 + w) * 0.5 + 0.5;
         float dry = smoothstep(0.6, 2.5, vRipW.y);
         float grain = rn(p * 23.0);
-        diffuseColor.rgb *= 1.0 - (rip * 0.09 * dry) + (grain - 0.5) * 0.07; }`);
+        diffuseColor.rgb *= 1.0 - (rip * 0.09 * dry) + (grain - 0.5) * 0.07;
+        // where the sand only just breaks the surface: darker wet sand and a ragged rim of froth,
+        // so the line where the sea meets a shoal is never a clean cut
+        float t = uSwT, y = vRipW.y;
+        float lace = rn(p * vec2(1.3, 2.2) + vec2(0.0, t * 0.6)) * 0.6 + rn(p * 4.0 - t * 0.3) * 0.4;
+        float rim = smoothstep(0.14, 0.0, y) * smoothstep(-0.08, 0.0, y);
+        diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.35, 0.0, y) * smoothstep(-0.3, 0.0, y);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.93, 0.9), smoothstep(0.45, 0.85, lace * rim * 1.3) * 0.65); }`);
+    sh.uniforms.uSwT = shared.uTime;
   };
   { const pk = mat.customProgramCacheKey.bind(mat); mat.customProgramCacheKey = () => pk() + '|ripples'; }
   return mat;

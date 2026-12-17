@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.15
+- Turtle shoreline: thin water over the sand fades out instead of ending in a hard polygon edge, the sand at the waterline is darker and wet with a ragged rim of froth, and the surf floor stays under water a few metres out.
+
 ## 0.17.14
 - The same ground detail on the lizard's canyon floor, the armadillo's scrub and the bush dogs' savanna (lighter on the sand).
 
