@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+- The ladder now has 16 forms, in order from fish to human. Forms without a level yet show in the list as coming;
+  finishing a form opens the next playable one, and old saves keep their progress.
+- Form 02, the Colony: you are one leafcutter ant, about the size of a grain of rice. Smell out the old trail to the
+  clover, climb the leaf and steer your jaws along the cut, then carry the piece home against the wind. Your scent marks
+  the way and the others follow it back out.
+- In the storm you lead a column of twelve home. Raindrops show their shadow before they land; dry leaves and the
+  mushroom give cover. Q calls stragglers back, and at the flooded gully seven or more of you link up into a bridge.
+- Underground, mould creeps into the fungus garden. Smell it out, bite it free and carry it to the refuse pit before
+  it spreads, then go to the queen.
+- A macro lens look: the frame stays sharp in a band around the ant and goes soft above and below it.
+
 ## 0.7.0
 - Form 06, the City: the morning after a flood in the old river quarter. Listen for the people the water trapped,
   talk a frightened girl down from a balcony, lever open a jammed shop shutter and get a pump running again.

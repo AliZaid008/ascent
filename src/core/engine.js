@@ -23,10 +23,12 @@ const GradeShader = {
     uFlash: { value: 0 },
     uFlashCol: { value: new THREE.Color(1, 0.95, 0.85) },
     uHurt: { value: 0 },
+    uTilt: { value: 0 },
+    uFocus: { value: 0.46 },
   },
   vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse; uniform float uTime, uVignette, uGrain, uAberr, uWarp, uSat, uContrast, uFlash, uHurt;
+    uniform sampler2D tDiffuse; uniform float uTime, uVignette, uGrain, uAberr, uWarp, uSat, uContrast, uFlash, uHurt, uTilt, uFocus;
     uniform vec2 uRes; uniform vec3 uLift, uGain, uFlashCol; varying vec2 vUv;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
     void main(){
@@ -42,6 +44,23 @@ const GradeShader = {
       c.r = texture2D(tDiffuse, uv + off).r;
       c.g = texture2D(tDiffuse, uv).g;
       c.b = texture2D(tDiffuse, uv - off).b;
+      // tilt-shift: a sharp band across the frame and soft above and below it, the look of a macro lens
+      if (uTilt > 0.0) {
+        float b = smoothstep(0.08, 0.42, abs(uv.y - uFocus)) * uTilt;
+        if (b > 0.02) {
+          vec2 px = vec2(uRes.y / uRes.x, 1.0) * b * 0.014;
+          vec3 acc = c; float wsum = 1.0;
+          for (int i = 0; i < 12; i++) {
+            float a = float(i) * 2.39996;
+            float rr = sqrt((float(i) + 0.5) / 12.0);
+            vec2 o = vec2(cos(a), sin(a)) * rr * px;
+            vec3 s = texture2D(tDiffuse, uv + o).rgb;
+            float w = 1.0 + dot(s, vec3(0.3)) * 1.5; // brighter taps weigh more, so highlights bloom into discs
+            acc += s * w; wsum += w;
+          }
+          c = acc / wsum;
+        }
+      }
       c = c * uGain + uLift * (1.0 - c);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, uSat);
@@ -126,6 +145,8 @@ export class Engine {
     u.uContrast.value = g.contrast ?? 1.04;
     u.uVignette.value = g.vignette ?? 0.32;
     u.uWarp.value = g.warp ?? 0;
+    u.uTilt.value = g.tilt ?? 0;
+    u.uFocus.value = g.focus ?? 0.46;
     if (g.bloom) { this.bloom.strength = g.bloom[0]; this.bloom.radius = g.bloom[1]; this.bloom.threshold = g.bloom[2]; }
     this.renderer.toneMappingExposure = g.exposure ?? 1;
   }

@@ -172,3 +172,51 @@ export function monkeyPose(b, ph, k, t, opts = {}) {
   b.tail2.rotation.set(-0.2 + hang * 0.3, S(t * 1.3 - 0.8) * 0.25, 0);
   b.tail3.rotation.set(0.3, S(t * 1.3 - 1.6) * 0.3, 0);
 }
+
+// saúva (kit-fauna): head toward -z, six legs from the thorax. The leaf it ships
+// with is its own primitive and is hidden in game; carried leaves are separate.
+const HIPS = { 1: [-0.09, -0.14], 2: [0.03, 0.035], 3: [0.17, 0.25] }; // leg n: [hip z, foot z]
+export const antRig = {
+  bones: [
+    { name: 'thorax', at: [0, 0.2, -0.02] },
+    { name: 'head', parent: 'thorax', at: [0, 0.22, -0.15] },
+    { name: 'gaster', parent: 'thorax', at: [0, 0.2, 0.12] },
+    ...[1, 2, 3].flatMap(n => [
+      { name: 'l' + n, parent: 'thorax', at: [0.13, 0.2, HIPS[n][0]] },
+      { name: 'r' + n, parent: 'thorax', at: [-0.13, 0.2, HIPS[n][0]] },
+    ]),
+  ],
+  pick(p) {
+    const ax = Math.abs(p.x);
+    if (p.y < 0.23 && (ax > 0.18 || (ax > 0.1 && p.z > -0.15))) {
+      // nearest of the three legs on this side, measured to the hip-to-foot segment
+      let best = 1, bd = Infinity;
+      for (const n of [1, 2, 3]) {
+        const [hz, fz] = HIPS[n];
+        const t = Math.min(1, Math.max(0, (ax - 0.13) / 0.17));
+        const z = hz + (fz - hz) * t, y = 0.2 - 0.2 * t;
+        const d = (p.z - z) ** 2 + (p.y - y) ** 2 * 0.3;
+        if (d < bd) { bd = d; best = n; }
+      }
+      return (p.x > 0 ? 'l' : 'r') + best;
+    }
+    if (p.z < -0.11) return p.z < -0.15 ? 'head' : blend('thorax', 'head', (-0.11 - p.z) / 0.04);
+    if (p.z > 0.1) return blend('thorax', 'gaster', (p.z - 0.1) / 0.06);
+    return 'thorax';
+  },
+};
+
+// alternating tripod walk: front and back legs of one side step with the middle leg of the other
+export function antPose(b, ph, k, t, opts = {}) {
+  const idle = 1 - k;
+  b.thorax.rotation.set(S(ph * 2) * 0.03 * k, 0, S(ph) * 0.04 * k);
+  b.head.rotation.set((opts.bite ?? 0) * 0.35 + (opts.look ?? 0) + S(t * 2.3) * 0.04 * idle, S(t * 1.1) * 0.12 * idle + (opts.turn ?? 0) * 0.3, 0);
+  b.gaster.rotation.set(-0.05 + S(ph * 2 + 1) * 0.05 * k + (opts.raise ?? 0) * 0.5, S(ph) * 0.06 * k, 0);
+  for (const n of [1, 2, 3]) for (const side of ['l', 'r']) {
+    const set = (n === 2) === (side === 'l') ? 0 : Math.PI;
+    const p = ph + set, sg = side === 'l' ? 1 : -1;
+    const swing = S(p) * 0.42 * k, lift = Math.max(0, C(p)) * 0.38 * k;
+    const tw = S(t * 3 + n + (side === 'l' ? 0 : 2)) * 0.03 * idle;
+    b[side + n].rotation.set(0, sg * (swing + tw), sg * lift);
+  }
+}

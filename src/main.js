@@ -5,13 +5,14 @@ import { audio } from './core/audio.js';
 import { input } from './core/input.js';
 import { settings } from './core/settings.js';
 import { fmtTime, shared } from './core/util.js';
-import { LADDER } from './ladder.js';
+import { LADDER, nextBuilt } from './ladder.js';
 import { Morph } from './world/morph.js';
 
 const params = new URLSearchParams(location.search);
 if (['low', 'high', 'auto'].includes(params.get('q'))) settings.set('quality', params.get('q'));
 const engine = new Engine($('stage'));
 window.__ascent = { engine, settings };
+Object.defineProperty(window.__ascent, 'level', { get: () => level });
 
 let title = null;     // the reef doubles as the title backdrop
 let level = null;     // whatever is being played
@@ -115,10 +116,9 @@ $('btn-begin').onclick = () => openIntro(nextPlayable());
 let selected = 0;
 function showForms() {
   const records = settings.get('records');
-  const unlocked = settings.get('unlocked');
   $('ladder').innerHTML = LADDER.map((f, i) => {
     const rec = records[f.id];
-    const soon = !f.load, locked = !soon && i >= unlocked && !params.has('all');
+    const soon = !f.load, locked = !soon && !canPlay(i);
     const right = soon ? '<span class="lock">Coming</span>' : locked ? '<span class="lock">Locked</span>' :
       `<span class="st">${[0, 1, 2].map(k => `<i class="${rec && rec.stars > k ? 'on' : ''}"></i>`).join('')}</span>`;
     return `<li data-i="${i}" class="${soon ? 'soon' : ''} ${locked ? 'locked' : ''}"><span class="n">${numStr(i)}</span><span><span class="nm">${f.name}</span><span class="pl">${f.place}</span></span>${right}</li>`;
@@ -130,8 +130,21 @@ function showForms() {
   });
   preview(Math.min(nextPlayable(), LADDER.length - 1), true);
   ui.only('forms');
+  // sixteen rows don't fit, so open the list where the next form to play is
+  requestAnimationFrame(() => $('ladder').querySelector('li.sel')?.scrollIntoView({ block: 'center' }));
 }
-function canPlay(i) { return !!LADDER[i].load && (i < settings.get('unlocked') || params.has('all')); }
+// a form opens once every playable form below it is cleared
+function canPlay(i) {
+  if (!LADDER[i].load) return false;
+  if (params.has('all')) return true;
+  const records = settings.get('records');
+  if (records[LADDER[i].id]) return true;
+  // a form added below one already cleared is open too, so older saves keep what they had
+  if (LADDER.slice(i + 1).some(f => records[f.id])) return true;
+  // otherwise the playable form just below has to be cleared
+  for (let k = i - 1; k >= 0; k--) if (LADDER[k].load) return !!records[LADDER[k].id];
+  return true;
+}
 function preview(i, force) {
   if (i === selected && !force) return;
   selected = i;
@@ -306,8 +319,8 @@ async function complete() {
   $('end-title').textContent = f.place;
   $('end-stats').innerHTML = `<div><span class="mono dim">Score</span><b data-count="${level.score}">0</b></div><div><span class="mono dim">Time</span><b>${fmtTime(time)}</b></div><div><span class="mono dim">Par</span><b>${fmtTime(level.meta.par)}</b></div>`;
   $('end-gift').innerHTML = `<span class="gem"></span><span><span class="mono dim">Gift kept</span><br><b>${f.gift}</b></span>`;
-  const next = LADDER[levelIndex + 1];
-  $('end-next').querySelector('span').textContent = next ? (next.load ? `Become ${next.name}` : `${next.name} is coming`) : 'The end';
+  const ni = nextBuilt(levelIndex), next = LADDER[ni];
+  $('end-next').querySelector('span').textContent = next ? `Become ${next.name}` : 'The end';
   $('end-next').style.display = next ? '' : 'none';
   ui.only('end');
   ui.fade(false);
@@ -322,8 +335,8 @@ async function complete() {
 $('end-replay').onclick = () => { ui.show('end', false); enter(levelIndex); };
 $('end-forms').onclick = () => { showTitle(); showForms(); };
 $('end-next').onclick = async () => {
-  const from = LADDER[levelIndex], next = LADDER[levelIndex + 1];
-  if (!next?.load) { showTitle(); showForms(); return; }
+  const ni = nextBuilt(levelIndex), from = LADDER[levelIndex], next = LADDER[ni];
+  if (!next) { showTitle(); showForms(); return; }
   input.enabled = false;
   ui.show('end', false);
   await ui.fade(true);
@@ -334,9 +347,9 @@ $('end-next').onclick = async () => {
     if (level && level !== title) { level.dispose(); level = null; }
     dropMorph(); morph = m;
     ui.fade(false);
-    await m.play(() => ui.card(`${numStr(levelIndex)} / ${numStr(levelIndex + 1)}`, next.name, `${from.name} leaves you ${from.gift}.`, 2600));
+    await m.play(() => ui.card(`${numStr(levelIndex)} / ${numStr(ni)}`, next.name, `${from.name} leaves you ${from.gift}.`, 2600));
   } catch (e) { console.warn('change scene failed', e); ui.fade(false); }
-  openIntro(levelIndex + 1);
+  openIntro(ni);
 };
 
 boot();

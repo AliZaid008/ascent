@@ -23,16 +23,26 @@ If it stutters, open Settings and switch Quality to Low. Auto mode drops to Low 
 
 ## The forms
 
-| # | Form | Place | Signature move | Leaves you |
-|---|------|-------|----------------|------------|
-| 01 | Fish | The Reef | Darting through a shark hunt | Dash |
-| 02 | Lizard | The Dunes | Climbing and hiding in plain sight | Camouflage |
-| 03 | Monkey | The Canopy | Swinging and using tools | Tools |
-| 04 | Dolphin | The Deep | Finding the way by echo | Echo |
-| 05 | Robot | The Foundry | Hacking and logic | Logic |
-| 06 | Human | The City | Working with others | Understanding |
+| # | Form | Place | Signature move | Leaves you | |
+|---|------|-------|----------------|------------|---|
+| 01 | Fish | The Reef | Darting through a shark hunt | Dash | playable |
+| 02 | Ant | The Colony | Laying a scent trail the others follow | Trail | playable |
+| 03 | Frog | The Marsh | Leaping | Leap | |
+| 04 | Lizard | The Dunes | Climbing and hiding in plain sight | Camouflage | playable |
+| 05 | Armadillo | The Scrub | Digging and rolling up | Shell | |
+| 06 | Sea turtle | The Beach | Sensing the magnetic field | Bearing | |
+| 07 | Owl | The Night Wood | Silent flight | Hearing | |
+| 08 | Rat | The Granary | Remembering the way | Memory | |
+| 09 | Otter | The River | Diving with the family | Family | |
+| 10 | Monkey | The Canopy | Swinging and using tools | Tools | playable |
+| 11 | Jaguar | The Flooded Forest | Stalking | Patience | |
+| 12 | Bush dog | The Pack | Calling the pack | Pack | |
+| 13 | Macaw | The Cliffs | Voice | Voice | |
+| 14 | Dolphin | The Deep | Finding the way by echo | Echo | playable |
+| 15 | Robot | The Foundry | Hacking and logic | Logic | playable |
+| 16 | Human | The City | Working with others | Understanding | playable |
 
-More forms are being added between these.
+The forms without a level yet are being built in order. Finishing a form opens the next playable one.
 
 ## Layout
 
@@ -52,10 +62,10 @@ assets/models/    creature models
 
 - Sea creatures, the three mechs, the people in the drawing office and everyone in the city are by [Quaternius](https://quaternius.com)
   (Ultimate Sea Creatures, Animated Mech Pack, Modular Men and Women), all CC0.
-- Lizard, capuchin and tamarin from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
+- Leafcutter ant, lizard, capuchin and tamarin from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
   by kayquer, CC0. They ship unrigged; `src/core/rig.js` builds a skeleton for them when the level loads.
 - [three.js](https://threejs.org), MIT licence.
-- The city's walls, shutters, signs and palms are painted in code when the level loads; there are no texture files.
+- The city's walls, shutters, signs and palms, and the colony's soil, leaves and bark, are painted in code when the level loads; there are no texture files.
 - Fonts from Google Fonts: Big Shoulders Display, Inter Tight, JetBrains Mono.
 
 All sound and music is synthesised in the browser at runtime.
