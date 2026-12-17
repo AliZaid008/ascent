@@ -6,6 +6,8 @@
 - Grain sacks are proper sacks now: square shoulders, a flat base, folds in the cloth and a tied neck at one end.
 - The Cliffs, Voice: the watch perch is the end of a branch that leans out over the clay lick, so the dead trunk
   no longer cuts across the view, and the camera starts closer in on the flock.
+- On screens narrower than about 1240 px the control hints sat on top of the meters and ability rings. They now
+  sit just above them and wrap onto two lines when they are long.
 
 ## 0.17.0
 - Form 13, the Cliffs: you are a Lear's macaw in a sandstone canyon in the dry northeast of Brazil. All sixteen

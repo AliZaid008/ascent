@@ -201,6 +201,8 @@ body.cine #hud .hud-tl, body.cine #hud .hud-tr, body.cine #hud .hud-bl, body.cin
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
 .hud-prompt.on { opacity: 1; transform: translate(-50%, 0); }
 .hud-prompt kbd { margin: 0 2px; }
+/* on narrower screens the hint sits above the meters and ability rings instead of across them */
+@media (max-width: 1240px) { .hud-prompt { bottom: 122px; max-width: min(640px, calc(100vw - 64px)); padding: 9px 18px; font-size: 14px; white-space: normal; text-align: center; line-height: 1.65; } }
 .hud-alert { position: absolute; left: 50%; top: 18vh; transform: translate(-50%, -10px) scale(.96); font-family: var(--display); font-weight: 900; font-size: 44px; letter-spacing: .06em; text-transform: uppercase; color: var(--paper);
   text-shadow: 0 6px 30px rgba(0, 0, 0, .55); opacity: 0; transition: opacity .3s, transform .45s var(--ease); white-space: nowrap; }
 .hud-alert.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
