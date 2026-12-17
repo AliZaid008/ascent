@@ -392,3 +392,42 @@ export function quadPose(b, ph, k, t, o = {}) {
 }
 const clamp01 = x => Math.min(1, Math.max(0, x));
 const lerpN = (a, b, t) => a + (b - a) * t;
+
+// Sea turtle: shell, head and four flippers. The kit model faces -z, front
+// flippers reach out to x ±0.5, rear ones sit by the tail.
+export const turtleRig = {
+  bones: [
+    { name: 'body', at: [0, 0.11, 0] },
+    { name: 'head', parent: 'body', at: [0, 0.1, -0.23] },
+    { name: 'ffL', parent: 'body', at: [0.19, 0.075, -0.13] },
+    { name: 'ffR', parent: 'body', at: [-0.19, 0.075, -0.13] },
+    { name: 'rfL', parent: 'body', at: [0.1, 0.055, 0.2] },
+    { name: 'rfR', parent: 'body', at: [-0.1, 0.055, 0.2] },
+  ],
+  pick(p, mat) {
+    const ax = Math.abs(p.x), s = p.x > 0 ? 'L' : 'R';
+    if (mat.includes('casco') || mat.includes('plastrao') || mat.includes('escudo')) return 'body';
+    if (mat.includes('olho') || mat.includes('raio')) return 'head';
+    if (mat.includes('marrom')) return 'ff' + s;
+    if (ax > 0.17 && p.z < 0.1) return ax > 0.24 ? 'ff' + s : blend('body', 'ff' + s, (ax - 0.17) / 0.07);
+    if (ax > 0.06 && p.z > 0.15) return p.z > 0.21 ? 'rf' + s : blend('body', 'rf' + s, (p.z - 0.15) / 0.06);
+    if (p.z < -0.19) return p.z < -0.25 ? 'head' : blend('body', 'head', (-0.19 - p.z) / 0.06);
+    return 'body';
+  },
+};
+
+// o.ph flipper phase, o.crawl 0..1 on sand (alternate strokes), o.swim 0..1
+// in water (both front flippers beat together), o.stroke 0..1 for a hard pull
+export function turtlePose(b, t, o = {}) {
+  const ph = o.ph ?? 0, crawl = o.crawl ?? 0, swim = o.swim ?? 0, stroke = o.stroke ?? 0;
+  const idle = Math.max(0, 1 - crawl - swim);
+  b.body.position.y = b.body.userData.rest.y + Math.abs(S(ph)) * 0.008 * crawl;
+  b.body.rotation.set((o.pitch ?? 0) - S(ph * 2) * 0.03 * crawl + S(ph) * 0.04 * swim, 0, S(ph) * 0.07 * crawl + (o.roll ?? 0));
+  b.head.rotation.set((o.look ?? 0) + S(t * 1.5) * 0.05 * idle - stroke * 0.12 + C(ph) * 0.05 * swim, (o.turn ?? 0) * 0.4 + S(t * 0.7) * 0.25 * idle, 0);
+  const alt = crawl / (crawl + swim + 1e-3);
+  for (const s of ['L', 'R']) {
+    const sg = s === 'L' ? 1 : -1, p = ph + (s === 'L' ? 0 : Math.PI * alt);
+    b['ff' + s].rotation.set(C(ph) * 0.4 * swim, sg * (S(p) * 0.6 * crawl + C(ph) * 0.4 * swim - stroke * 0.95 + idle * 0.12), sg * (Math.max(0, C(p)) * 0.35 * crawl + (S(ph) * 0.6 + 0.12) * swim + stroke * 0.3 - idle * 0.05));
+    b['rf' + s].rotation.set(0, sg * (-S(p) * 0.45 * crawl + 0.25 * swim + stroke * 0.2), sg * S(ph + 1) * 0.25 * swim);
+  }
+}

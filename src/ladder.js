@@ -12,7 +12,7 @@ export const LADDER = [
     text: 'Out of the water and into the heat. Climb sun-baked rock, keep your body warm enough to move, and vanish against the stone when the hawk circles.' },
   { id: 'armadillo', name: 'Armadillo', place: 'The Scrub', move: 'Dig and roll', gift: 'Shell', load: L('./levels/scrub.js', 'Scrub'),
     text: 'Dig for grubs under dry scrub, tunnel out of a fire line and roll into a ball when something bigger comes sniffing.' },
-  { id: 'turtle', name: 'Sea Turtle', place: 'The Beach', move: 'Sense the field', gift: 'Bearing',
+  { id: 'turtle', name: 'Sea Turtle', place: 'The Beach', move: 'Sense the field', gift: 'Bearing', load: L('./levels/beach.js', 'Beach'),
     text: 'Hatch under the sand, run the beach to the surf before the gulls, then cross open ocean by feeling the earth itself.' },
   { id: 'owl', name: 'Owl', place: 'The Night Wood', move: 'Silent flight', gift: 'Hearing',
     text: 'Fly without a sound. Hunt by ear alone in the dark wood, and keep the nest fed through a long winter night.' },

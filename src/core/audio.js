@@ -117,6 +117,17 @@ class Audio {
         else if (r < 0.3) this.cicada(); else if (r < 0.55) this.bird();
       }, 260);
       stopFns.push(() => { clearInterval(iv); this._fire = null; });
+    } else if (kind === 'surf') {
+      // waves rolling in on a slow beat, a hiss of foam running up the sand; crickets
+      // at night, gulls by day. surfUnder() muffles it all when the camera goes under
+      const rum = noise(this.brownBuf, 'lowpass', 260, 0.7, 0.55);
+      const wash = noise(this.noiseBuf, 'bandpass', 1100, 0.35, 0.0);
+      const lfo = c.createOscillator(); const lg = c.createGain(); lfo.frequency.value = 0.19; lg.gain.value = 0.16; lfo.connect(lg).connect(wash.g.gain); lfo.start(); nodes.push(lfo);
+      const lg2 = c.createGain(); lg2.gain.value = 0.25; lfo.connect(lg2).connect(rum.g.gain);
+      wash.g.gain.value = 0.17;
+      this._surf = { rum: rum.f, wash: wash.f };
+      const iv = setInterval(() => { const r = Math.random(); if (this._surfUnder > 0.5) { if (r < 0.4) this.bubble(0.03); } else if (this.night) { if (r < 0.55) this.insect(); } else if (r < 0.3) this.gull(); }, 1400);
+      stopFns.push(() => { clearInterval(iv); this._surf = null; });
     } else if (kind === 'hum') {
       noise(this.brownBuf, 'lowpass', 120, 0.7, 0.6);
       const o = c.createOscillator(); o.frequency.value = 55; const g = c.createGain(); g.gain.value = 0.05; o.connect(g).connect(out); o.start(); nodes.push(o);
@@ -219,6 +230,8 @@ class Audio {
   sniff() { [0, 130, 260].forEach(d => setTimeout(() => this._burst(0.09, 3200, 0.8, 0.07, 'bandpass', 2000 + Math.random() * 600), d)); }
   growl(v = 0.12) { this._tone(70, 'sawtooth', 0.9, v * 0.4, 58, 0.3); this._burst(0.8, 180, 1.2, v, 'bandpass', 120); }
   roll() { this._tone(120, 'sine', 0.25, 0.12, 80, 0.2); this._burst(0.2, 400, 1, 0.12, 'lowpass', 160); }
+  gull() { const f = 900 + Math.random() * 500; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) this._tone(f, 'triangle', 0.22, 0.018, f * 1.45, 0.5, i * 0.26); }
+  surfUnder(k) { const s = this._surf; if (!s || !this.ctx) return; k = k > 0.5 ? 1 : 0; if (this._surfUnder === k) return; this._surfUnder = k; const t = this.ctx.currentTime; s.rum.frequency.setTargetAtTime(k ? 120 : 260, t, 0.2); s.wash.frequency.setTargetAtTime(k ? 300 : 1100, t, 0.2); }
   beep(f = 880) { this._tone(f, 'square', 0.07, 0.03, null, 0.1); }
 }
 

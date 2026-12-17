@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0
+- Form 06, the Beach: you are a green turtle hatchling. Dig out of the nest under the moon and crawl for the water.
+  Tap Space on the beat of your flippers for a lunge; too early and you flounder. Ghost crabs come out of their
+  burrows when you pass, and terns throw a shadow before they dive, so get under the wrack. Three of your siblings
+  need a hand on the way down: one on its back, one in a scrap of net, one heading for the hotel lights.
+- At dawn the surf comes in sets of three, each set bigger. Hold C to go under a wave just as it breaks; go through
+  it and it rolls you back up the beach. Past the breakers, jacks hunt the open water and the sargassum hides you.
+- Months later you cross open ocean. Hold Q to feel the earth's field: lines run toward the next node, jellyfish glow
+  and the plastic bags that look just like them turn grey. Surface to breathe. A tiger shark joins after the first
+  node; hide under the weed near the surface, go deep, or stroke on the beat as it lunges.
+
 ## 0.10.0
 - Form 05, the Scrub: you are a three-banded armadillo. In the morning you sniff with Q, a ring rolls out over the
   ground and nearby grubs give off a trail of scent; hold F to dig them up, then break into a termite mound and eat
