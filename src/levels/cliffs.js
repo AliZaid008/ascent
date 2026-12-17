@@ -6,7 +6,7 @@ import { audio } from '../core/audio.js';
 import { input } from '../core/input.js';
 import { instance } from '../core/assets.js';
 import { autoRig, blend, quadRig, quadPose } from '../core/rig.js';
-import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, shared, glowTexture, ease } from '../core/util.js';
+import { makeNoise, rng, clamp, lerp, damp, angleDamp, addRim, addSway, addNearFade, addGroundDetail, shared, glowTexture, ease } from '../core/util.js';
 import { Motes, Bursts, skyDome } from '../world/underwater.js';
 import { Spark } from '../world/spark.js';
 import { rockGeometry } from '../world/coral.js';
@@ -130,12 +130,12 @@ export class Cliffs extends Level {
           c.copy(strata[((i0 % n) + n) % n]).lerp(strata[(((i0 + 1) % n) + n) % n], sstep(0.72, 1, f));
           if (ny > 0.8) c.lerp(h > RIM - 2 ? top : ledge, 0.6 * sstep(0.8, 0.95, ny));
         }
-        const dl = Math.hypot(x - LICK.x, z - LICK.z); if (dl < 10 && h < 7) c.lerp(clay, sstep(10, 3, dl) * 0.6 * (0.7 + nz.n2(x * 0.6, z * 0.6) * 0.3));
+        const dl = Math.hypot(x - LICK.x, z - LICK.z); if (dl < 10 && h < 7) c.lerp(clay, sstep(10, 3, dl) * 0.85 * (0.6 + nz.n2(x * 0.6, z * 0.6) * 0.4));
         c.multiplyScalar(0.84 + nz.n2(x * 0.45, z * 0.45) * 0.1 + (ny < 0.5 ? -0.07 + Math.sin(h * 7.3 + nz.n2(x * 0.1, z * 0.1) * 3) * 0.05 : 0));
         col.set([c.r, c.g, c.b], i * 3);
       }
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }));
+      const ground = new THREE.Mesh(g, addGroundDetail(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }), { strength: 0.2, stones: 0.4 }));
       ground.receiveShadow = true; S.add(ground);
     }
     progress(0.15);

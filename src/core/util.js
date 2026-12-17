@@ -114,6 +114,41 @@ export function addCaustics(mat, opts = {}) {
   return mat;
 }
 
+// Breaks up big flat ground with world-space mottling, grit and small stones, so a coarse
+// vertex-coloured terrain still has something to look at up close. Fades out with distance.
+export function addGroundDetail(mat, opts = {}) {
+  const prev = mat.onBeforeCompile;
+  const strength = opts.strength ?? 0.22, stones = opts.stones ?? 0.5, scale = opts.scale ?? 1;
+  mat.onBeforeCompile = (sh, r) => {
+    prev?.call(mat, sh, r);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGPos; varying float vGUp;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vGPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vGUp = normalize(mat3(modelMatrix) * objectNormal).y;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vGPos; varying float vGUp;
+        float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float gNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), f.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { vec2 gp = vGPos.xz * ${scale.toFixed(3)};
+          float dist = length(vViewPosition), near = 1.0 - smoothstep(18.0, 55.0, dist);
+          float m = gNoise(gp * 0.35) * 0.55 + gNoise(gp * 1.1 + 7.3) * 0.45;
+          float grit = gNoise(gp * 7.0 + 2.1) - 0.5;
+          float up = smoothstep(0.55, 0.9, vGUp);
+          // small stones: cells with a dark speck and a lit top edge
+          vec2 cell = floor(gp * 2.2), fc = fract(gp * 2.2) - 0.5;
+          float pick = step(1.0 - ${stones.toFixed(2)} * 0.35, gHash(cell + 4.0));
+          vec2 off = vec2(gHash(cell + 1.7), gHash(cell + 9.1)) - 0.5;
+          float rr = 0.05 + pow(gHash(cell + 3.3), 2.0) * 0.2;
+          float st = pick * (1.0 - smoothstep(rr * 0.7, rr, length(fc - off * 0.5))) * up * near;
+          diffuseColor.rgb *= 1.0 + (m - 0.5) * ${(2 * strength).toFixed(3)} + grit * ${(0.5 * strength).toFixed(3)} * near;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (gHash(cell + 6.2) > 0.6 ? 1.14 : 0.74), st); }`);
+  };
+  { const pk = mat.customProgramCacheKey.bind(mat); mat.customProgramCacheKey = () => pk() + '|gd' + strength + stones + scale; }
+  return mat;
+}
+
 // Wind or current sway for plants, driven by height within the mesh.
 export function addSway(mat, amp = 0.4, freq = 1.2, heightScale = 1) {
   const prev = mat.onBeforeCompile;

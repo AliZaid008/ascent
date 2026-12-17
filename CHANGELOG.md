@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.13
+- New ground detail for big flat terrain: soft mottling, grit and scattered small stones that fade out with distance.
+- Macaw: the canyon floor uses it, and the clay lick reads as a deeper red patch.
+
 ## 0.17.12
 - Otter: the follow camera sits a little further back and looks less far ahead, so the whole otter stays in frame on the bank and in the water.
 
