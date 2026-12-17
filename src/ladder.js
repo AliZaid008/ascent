@@ -16,7 +16,7 @@ export const LADDER = [
     text: 'Hatch under the sand, run the beach to the surf before the gulls, then cross open ocean by feeling the earth itself.' },
   { id: 'owl', name: 'Owl', place: 'The Night Wood', move: 'Silent flight', gift: 'Hearing', load: L('./levels/wood.js', 'Wood'),
     text: 'Fly without a sound. Hunt by ear alone in the dark wood, and keep the nest fed through a long winter night.' },
-  { id: 'rat', name: 'Rat', place: 'The Granary', move: 'Memory', gift: 'Memory',
+  { id: 'rat', name: 'Rat', place: 'The Granary', move: 'Memory', gift: 'Memory', load: L('./levels/granary.js', 'Granary'),
     text: 'Learn the maze of the old granary, remember where the traps are, and outthink the farmer who keeps moving them.' },
   { id: 'otter', name: 'Otter', place: 'The River', move: 'Dive', gift: 'Family',
     text: 'A giant otter in a family of eight. Fish the black river together, teach the pups, and drive a caiman off your den.' },

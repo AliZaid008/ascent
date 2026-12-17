@@ -53,6 +53,9 @@ function wire(lv) {
   lv.onPause = pause;
   lv.onFail = fail;
   lv.onComplete = complete;
+  // levels move themselves on to their next chapter; a retry should come back to that one
+  const start = lv.start.bind(lv);
+  lv.start = ch => { if (level === lv) checkpoint = { score: lv.score, elapsed: lv.elapsed, chapter: ch }; return start(ch); };
 }
 
 // ---------- audio unlock on first gesture ----------

@@ -230,21 +230,7 @@ export class Wood extends Level {
     progress(0.5);
 
     // the owl
-    const owlMat = (tint, k) => m => {
-      if (m.name.includes('madeira')) { m.visible = false; return; }
-      if (tint && !['olho', 'amarelo_ouro', 'bico_claro'].includes(m.name)) m.color.lerp(new THREE.Color(tint), k);
-      if (m.name === 'amarelo_ouro') { m.emissive = new THREE.Color(tint === '#e6dccb' ? '#6b5a20' : '#ffb000'); m.emissiveIntensity = tint === '#e6dccb' ? 0.2 : 0.5; }
-      addRim(m, '#dbe4ff', 0.45);
-    };
-    const makeOwl = async (len, tint, k, shadow = true) => {
-      const A = await instance('murucututu', { length: len, roughness: 0.75, clearcoat: 0.08, sheen: 0.6, shadow, material: owlMat(tint, k) });
-      const rig = autoRig(A.root, owlRig);
-      A.root.traverse(o => { if (o.isMesh && o.material?.name?.includes('madeira')) o.visible = false; });
-      const obj = new THREE.Group(), holder = new THREE.Group(); holder.add(A.obj); obj.add(holder); S.add(obj);
-      const wings = makeWings(len, tint, k);
-      wings.holder = holder; obj.add(wings.group);
-      return { obj, holder, bones: rig.bones, wings };
-    };
+    const makeOwl = (len, tint, k, shadow = true) => owlActor(S, len, tint, k, shadow);
     const me = await makeOwl(1, null, 0);
     this.player = { ...me, pos: V(), vel: V(), yaw: 0, pitch: 0, roll: 0, speed: 0, lift: 0, mode: 'perch', perch: null, hp: 1, noise: 0, flapT: 0, flapPh: 0, flapAmp: 0,
       fly: 0, talons: 0, turn: 0, look: 0, carrying: false, strike: null, land: null, lunge: 0, pitchT: 0, groundT: 0, hurtT: 0 };
@@ -1555,6 +1541,22 @@ function wingShapes() {
   const mk = s => { const g = new THREE.ShapeGeometry(s, 10); g.rotateX(-Math.PI / 2); return g; };
   return { inner: mk(inner), outer: mk(outer) };
 }
+// an owl with its own bones and code-made wings; the granary borrows it too
+export async function owlActor(S, len, tint, k, shadow = true, rim = '#dbe4ff') {
+  const A = await instance('murucututu', { length: len, roughness: 0.75, clearcoat: 0.08, sheen: 0.6, shadow, material: m => {
+    if (m.name.includes('madeira')) { m.visible = false; return; }
+    if (tint && !['olho', 'amarelo_ouro', 'bico_claro'].includes(m.name)) m.color.lerp(new THREE.Color(tint), k);
+    if (m.name === 'amarelo_ouro') { m.emissive = new THREE.Color(tint === '#e6dccb' ? '#6b5a20' : '#ffb000'); m.emissiveIntensity = tint === '#e6dccb' ? 0.2 : 0.5; }
+    addRim(m, rim, 0.45);
+  } });
+  const rig = autoRig(A.root, owlRig);
+  A.root.traverse(o => { if (o.isMesh && o.material?.name?.includes('madeira')) o.visible = false; });
+  const obj = new THREE.Group(), holder = new THREE.Group(); holder.add(A.obj); obj.add(holder); S.add(obj);
+  const wings = makeWings(len, tint, k);
+  wings.holder = holder; obj.add(wings.group);
+  return { obj, holder, bones: rig.bones, wings };
+}
+
 function makeWings(len, tint, k) {
   const shapes = wingShapes();
   const topMat = new THREE.MeshStandardMaterial({ map: barTexture(true), roughness: 0.8, side: THREE.FrontSide });
@@ -1578,7 +1580,7 @@ function makeWings(len, tint, k) {
   return { group, L, R, len, shoulder: V(0, 0.09, -0.02) };
 }
 // open 0..1 folded to spread, ph flap phase, amp flap size, flare braking, strike swept back, mantle draped down
-function wingPose(w, o) {
+export function wingPose(w, o) {
   const open = o.open ?? 0;
   w.group.visible = open > 0.04;
   if (!w.group.visible) return;

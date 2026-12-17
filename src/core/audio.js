@@ -137,6 +137,13 @@ class Audio {
       this._wind = { g: w.g, f: w.f, k: 0 };
       const iv = setInterval(() => { const r = Math.random(); if (r < 0.25) this.creak(); else if (r < 0.33) this.hoot(); }, 2600);
       stopFns.push(() => { clearInterval(iv); this._wind = null; });
+    } else if (kind === 'barn') {
+      // the inside of an old wooden barn: a low room tone, the boards settling,
+      // crickets outside at night and sparrows under the eaves by day
+      noise(this.brownBuf, 'lowpass', 160, 0.7, 0.3);
+      noise(this.noiseBuf, 'bandpass', 900, 0.5, 0.012);
+      const iv = setInterval(() => { const r = Math.random(); if (r < 0.18) this.creak(); else if (this.night) { if (r < 0.75) this.cricket(); } else if (r < 0.5) this.bird(); }, 1500);
+      stopFns.push(() => clearInterval(iv));
     } else if (kind === 'hum') {
       noise(this.brownBuf, 'lowpass', 120, 0.7, 0.6);
       const o = c.createOscillator(); o.frequency.value = 55; const g = c.createGain(); g.gain.value = 0.05; o.connect(g).connect(out); o.start(); nodes.push(o);
@@ -265,6 +272,13 @@ class Audio {
   plunge() { this._burst(0.4, 1900, 0.5, 0.32, 'highpass', 500); this._burst(0.25, 500, 0.8, 0.25, 'lowpass', 120); this._tone(95, 'sine', 0.25, 0.2, 50, 0.2); }
   bigHoot(pan = 0, v = 1) { if (!this.ctx) return; const d = this._pan(pan); [0, 0.32, 0.62, 0.8].forEach((dl, i) => this._tone(150 - i * 6, 'sine', i === 0 ? 0.45 : 0.22, 0.09 * v, 132 - i * 5, 0.8, dl, d)); }
   windLevel(k) { const w = this._wind; if (!w || !this.ctx) return; k = Math.max(0, Math.min(1.5, k)); if (Math.abs(k - w.k) < 0.03) return; w.k = k; const t = this.ctx.currentTime; w.g.gain.setTargetAtTime(0.12 + k * 0.42, t, 0.5); w.f.frequency.setTargetAtTime(380 + k * 420, t, 0.6); }
+  cricket() { const f = 4300 + Math.random() * 300; for (let i = 0; i < 3; i++) this._tone(f, 'sine', 0.06, 0.012, f * 0.98, 0.3, i * 0.11); }
+  snap(near = 1) { this._burst(0.06, 3800, 1.4, 0.55 * near, 'bandpass', 1400); this._tone(1250, 'triangle', 0.35, 0.05 * near, 1180, 0.5); this._tone(95, 'sine', 0.2, 0.25 * near, 50, 0.2); }
+  screech(pan = 0, v = 1) { if (!this.ctx) return; const d = this._pan(pan); this._burst(1.1, 2600, 1.6, 0.16 * v, 'bandpass', 1500, d); this._burst(0.9, 5200, 2.5, 0.06 * v, 'bandpass', 3600, d, 0.05); }
+  scurry(v = 1) { for (let i = 0; i < 4; i++) this._burst(0.03, 2600 + Math.random() * 1400, 1.5, 0.045 * v, 'bandpass', null, null, i * 0.035); }
+  nibble() { for (let i = 0; i < 5; i++) this._burst(0.025, 3400 + Math.random() * 900, 2, 0.08, 'bandpass', null, null, i * 0.07); }
+  sick() { this._tone(180, 'sine', 1.4, 0.12, 120, 0.6); this._tone(186, 'sine', 1.4, 0.08, 117, 0.6); }
+  drip(v = 1) { const f = 900 + Math.random() * 700; this._tone(f, 'sine', 0.09, 0.05 * v, f * 1.9, 0.7); }
   beep(f = 880) { this._tone(f, 'square', 0.07, 0.03, null, 0.1); }
 }
 

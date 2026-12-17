@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.0
+- Form 08, the Granary: you are a field rat living under the floor of an old barn. At night the farmer's snap
+  traps sit by the grain and a barn owl sleeps on the rafters. Hold Q to remember: your nose finds traps a few
+  lengths away and marks them for good, and your own trail shows where you have been. Carry all seven heads of
+  grain home, one of them up the sacks, crates and barrel to the loft.
+- The owl hunts by ear. Sprinting and loose grain fill its meter; when it drops, freeze where you are or get under
+  the bench, the loft or the pipe. Keep moving and it follows you down.
+- By day every trap has moved, so last night's marks go stale until you check them, and three bowls of new food
+  sit on the floor. Take one nibble of one colour and wait to see how it sits. Bring five of the safe one home.
+- A storm takes the lights and water comes up through the floor. A fox gets in through a broken board; it cannot
+  reach anything higher than a crate. Carry your three pups up to the loft before the old nest floods.
+- Retry after a fail now restarts the chapter you were in.
+
 ## 0.12.0
 - Form 07, the Night Wood: you are a young spectacled owl in a winter forest. Follow your mother from oak to oak,
   wait for her to land before you do, and catch the moths that hatch over the clearing. Wake the crows' roost and
