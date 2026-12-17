@@ -278,3 +278,117 @@ export function frogPose(b, t, o = {}) {
     b['fore' + s].rotation.set(reach * 0.3, 0, 0);
   }
 }
+
+// tatu-bola (kit-fauna): head toward -z, a domed shell over four short legs.
+// The legs hide inside the shell, so they are picked by material and height.
+export const armadilloRig = {
+  bones: [
+    { name: 'body', at: [0, 0.33, 0.04] },
+    { name: 'head', parent: 'body', at: [0, 0.3, -0.27] },
+    { name: 'tail', parent: 'body', at: [0, 0.14, 0.4] },
+    { name: 'flL', parent: 'body', at: [0.15, 0.24, -0.15] },
+    { name: 'flR', parent: 'body', at: [-0.15, 0.24, -0.15] },
+    { name: 'blL', parent: 'body', at: [0.16, 0.24, 0.22] },
+    { name: 'blR', parent: 'body', at: [-0.16, 0.24, 0.22] },
+  ],
+  pick(p, mat) {
+    const ax = Math.abs(p.x), s = p.x > 0 ? 'L' : 'R';
+    const shell = mat.includes('casco');
+    if (mat.includes('focinho') || mat.includes('olho') || mat.includes('cinza')) return 'head';
+    if (!shell && p.z < -0.27) return 'head';
+    if (!shell && p.z < -0.22 && p.y > 0.26) return blend('body', 'head', (-0.22 - p.z) / 0.05);
+    if (p.y < 0.3 && ax > 0.06 && (!shell || p.y < 0.07)) {
+      const leg = (p.z < 0.04 ? 'fl' : 'bl') + s;
+      return p.y < 0.2 ? leg : blend(leg, 'body', (p.y - 0.2) / 0.1);
+    }
+    if (shell && p.z > 0.41) return blend('body', 'tail', (p.z - 0.41) / 0.04);
+    return 'body';
+  },
+};
+
+// trundle, scratch at the ground, sniff, and curl into a ball. o.ball 0..1,
+// o.dig 0..1, o.sniff 0..1
+export function armadilloPose(b, ph, k, t, o = {}) {
+  const ball = o.ball ?? 0, dig = o.dig ?? 0, sniff = o.sniff ?? 0, open = 1 - ball;
+  const bob = Math.abs(S(ph)) * 0.012 * k;
+  b.body.position.y = b.body.userData.rest.y + bob * open;
+  b.body.rotation.set(dig * 0.18 * open, 0, S(ph) * 0.05 * k * open);
+  // head tucks down and in under the front band
+  b.head.rotation.set((-0.3 * dig + sniff * (S(t * 14) * 0.08 - 0.15) + (o.look ?? 0)) * open + ball * 1.5, (o.turn ?? 0) * 0.35 * open, 0);
+  b.head.position.set(0, b.head.userData.rest.y - ball * 0.08, b.head.userData.rest.z + ball * 0.08);
+  b.tail.rotation.set(-ball * 1.3 + S(t * 2) * 0.05 * open, S(ph * 0.5) * 0.2 * k * open, 0);
+  const tuck = Math.max(0.02, 1 - ball);
+  for (const s of ['L', 'R']) {
+    const sg = s === 'L' ? 0 : Math.PI;
+    const scratch = S(t * 22 + (s === 'L' ? 0 : 1.7));
+    b['fl' + s].rotation.set(S(ph + sg) * 0.6 * k * open - dig * (0.7 + scratch * 0.5), 0, 0);
+    b['bl' + s].rotation.set(S(ph + sg + Math.PI) * 0.6 * k * open + dig * 0.15, 0, 0);
+    b['fl' + s].scale.setScalar(tuck); b['bl' + s].scale.setScalar(tuck);
+  }
+}
+
+// A four-legged body plan for the kit's mammals, head toward -z. d gives the
+// joints in model space: hips/chest/neck/head/tail as [y, z], legs as x, the
+// belly line, knee height and the z of front and back legs.
+export function quadRig(d) {
+  const bones = [
+    { name: 'hips', at: [0, d.hips[0], d.hips[1]] },
+    { name: 'chest', parent: 'hips', at: [0, d.chest[0], d.chest[1]] },
+    { name: 'neck', parent: 'chest', at: [0, d.neck[0], d.neck[1]] },
+    { name: 'head', parent: 'neck', at: [0, d.head[0], d.head[1]] },
+    { name: 'tail', parent: 'hips', at: [0, d.tail[0], d.tail[1]] },
+    { name: 'tail2', parent: 'tail', at: [0, d.tail2[0], d.tail2[1]] },
+  ];
+  for (const [s, x] of [['L', d.legX], ['R', -d.legX]]) {
+    bones.push({ name: 'arm' + s, parent: 'chest', at: [x, d.belly, d.front] });
+    bones.push({ name: 'fore' + s, parent: 'arm' + s, at: [x, d.knee, d.front + (d.frontLean ?? 0)] });
+    bones.push({ name: 'thigh' + s, parent: 'hips', at: [x, d.belly, d.back] });
+    bones.push({ name: 'shin' + s, parent: 'thigh' + s, at: [x, d.knee, d.back + (d.backLean ?? 0)] });
+  }
+  const mid = (d.front + d.back) / 2;
+  return {
+    bones,
+    pick(p, mat) {
+      const s = p.x > 0 ? 'L' : 'R', ax = Math.abs(p.x);
+      if (d.pick) { const r = d.pick(p, mat, s); if (r) return r; }
+      if (p.z > d.tailCut && ax < (d.tailX ?? 1)) return p.z > d.tail2[1] ? blend('tail', 'tail2', (p.z - d.tail2[1]) / 0.06 + 0.5) : 'tail';
+      if (p.z < d.headCut) return blend('neck', 'head', (d.headCut - p.z) / 0.04);
+      if (p.y < d.belly && ax > (d.legX0 ?? 0)) {
+        const front = p.z < mid;
+        const up = front ? 'arm' + s : 'thigh' + s, lo = front ? 'fore' + s : 'shin' + s;
+        if (p.y > d.belly - 0.04) return blend(up, front ? 'chest' : 'hips', (p.y - d.belly + 0.04) / 0.04);
+        return blend(lo, up, (p.y - d.knee + 0.03) / 0.06);
+      }
+      if (p.z < d.neckCut) return blend('chest', 'neck', (d.neckCut - p.z) / 0.06);
+      return blend('hips', 'chest', (d.hips[1] - p.z) / (d.hips[1] - d.chest[1]));
+    },
+  };
+}
+
+// walk, trot and gallop for quadRig bodies. ph advances with distance, k is
+// 0 (still) to 1 (trot), above 1 blends into a bounding gallop.
+// o: look (head pitch), turn, crouch 0..1, sniff 0..1, pounce 0..1
+export function quadPose(b, ph, k, t, o = {}) {
+  const gal = clamp01(k - 1), kk = Math.min(1, k), idle = 1 - kk;
+  const crouch = o.crouch ?? 0, sniff = o.sniff ?? 0, pounce = o.pounce ?? 0;
+  b.hips.position.y = b.hips.userData.rest.y - crouch * 0.06 + Math.abs(S(ph)) * 0.02 * kk;
+  b.hips.rotation.set(S(ph * 2) * 0.05 * gal + pounce * 0.2, S(ph) * 0.06 * kk * (1 - gal), 0);
+  b.chest.rotation.set(-S(ph * 2) * 0.08 * gal + crouch * 0.12 + pounce * 0.15, -S(ph) * 0.08 * kk * (1 - gal), 0);
+  const nod = S(ph * 2) * 0.06 * kk + S(t * 1.3) * 0.03 * idle;
+  b.neck.rotation.set(-sniff * 0.8 - crouch * 0.2 + nod + pounce * 0.15, (o.turn ?? 0) * 0.3, 0);
+  b.head.rotation.set((o.look ?? 0) - sniff * (0.2 + S(t * 16) * 0.06), (o.turn ?? 0) * 0.4 + S(t * 0.6) * 0.12 * idle, 0);
+  b.tail.rotation.set(0.35 * kk + gal * 0.3 - crouch * 0.4, S(ph * 0.5 + t) * 0.25 * (0.3 + kk), 0);
+  b.tail2.rotation.set(0.15 * kk, S(ph * 0.5 + t - 0.8) * 0.3 * (0.3 + kk), 0);
+  for (const s of ['L', 'R']) {
+    // trot: diagonal pairs; gallop: both front, then both back
+    const lr = s === 'L' ? 0 : Math.PI;
+    const pf = lerpN(ph + lr, ph + (s === 'L' ? 0 : 0.35), gal), pb = lerpN(ph + lr + Math.PI, ph + Math.PI + (s === 'L' ? 0 : 0.35), gal);
+    const amp = 0.5 * kk + 0.35 * gal;
+    b['arm' + s].rotation.set(S(pf) * amp - crouch * 0.3 + pounce * 1.2, 0, 0);
+    b['fore' + s].rotation.set(-Math.max(0, -C(pf)) * 0.9 * kk - crouch * 0.6 - pounce * 0.2, 0, 0);
+    b['thigh' + s].rotation.set(S(pb) * amp + crouch * 0.5 - pounce * 0.9, 0, 0);
+    b['shin' + s].rotation.set(Math.max(0, C(pb)) * 0.8 * kk - crouch * 0.8 + pounce * 0.2, 0, 0);
+  }
+}
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const lerpN = (a, b, t) => a + (b - a) * t;

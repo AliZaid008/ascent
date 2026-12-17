@@ -101,6 +101,22 @@ class Audio {
         else if (r < 0.35) this.bird(); else if (r < 0.5) this.insect(); else if (r < 0.6) this.croak(160 + Math.random() * 90, 0, 0.01);
       }, 1200);
       stopFns.push(() => clearInterval(iv));
+    } else if (kind === 'scrub') {
+      // dry wind through grass, cicadas by day, crickets after dark; a fire bed that
+      // stays silent until fireLevel() turns it up
+      const w = noise(this.noiseBuf, 'bandpass', 640, 0.45, 0.22);
+      const lfo = c.createOscillator(); const lg = c.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 320; lfo.connect(lg).connect(w.f.frequency); lfo.start(); nodes.push(lfo);
+      noise(this.brownBuf, 'lowpass', 150, 0.7, 0.35);
+      const roar = noise(this.brownBuf, 'lowpass', 420, 0.6, 0);
+      const crack = noise(this.noiseBuf, 'highpass', 2600, 0.4, 0);
+      this._fire = { roar: roar.g.gain, crack: crack.g.gain, v: 0 };
+      const iv = setInterval(() => {
+        const r = Math.random(), f = this._fire?.v ?? 0;
+        if (f > 0.05) { for (let i = 0; i < 1 + f * 5; i++) if (Math.random() < 0.7) this._burst(0.03 + Math.random() * 0.05, 1800 + Math.random() * 2500, 3, 0.05 + f * 0.25, 'bandpass'); }
+        else if (this.night) { if (r < 0.7) this.insect(); }
+        else if (r < 0.3) this.cicada(); else if (r < 0.55) this.bird();
+      }, 260);
+      stopFns.push(() => { clearInterval(iv); this._fire = null; });
     } else if (kind === 'hum') {
       noise(this.brownBuf, 'lowpass', 120, 0.7, 0.6);
       const o = c.createOscillator(); o.frequency.value = 55; const g = c.createGain(); g.gain.value = 0.05; o.connect(g).connect(out); o.start(); nodes.push(o);
@@ -197,6 +213,12 @@ class Audio {
       this._tone(f * 2.01, 'square', 0.03, v * 0.25, f * 1.5, 0.35, delay + i * 0.055);
     }
   }
+  fireLevel(v) { const f = this._fire; if (!f || !this.ctx) return; v = Math.max(0, Math.min(1, v)); if (Math.abs(v - f.v) < 0.02) return; f.v = v; const t = this.ctx.currentTime; f.roar.setTargetAtTime(v * 0.9, t, 0.4); f.crack.setTargetAtTime(v * 0.06, t, 0.4); }
+  cicada() { if (Math.random() < 0.55) return; const f = 4200 + Math.random() * 1500; for (let i = 0; i < 18; i++) this._tone(f, 'square', 0.025, 0.004, f * 0.97, 0.3, i * 0.035); }
+  dig() { this._burst(0.12, 700 + Math.random() * 500, 0.9, 0.16, 'bandpass', 300); this._burst(0.05, 2600, 1.5, 0.05, 'highpass'); }
+  sniff() { [0, 130, 260].forEach(d => setTimeout(() => this._burst(0.09, 3200, 0.8, 0.07, 'bandpass', 2000 + Math.random() * 600), d)); }
+  growl(v = 0.12) { this._tone(70, 'sawtooth', 0.9, v * 0.4, 58, 0.3); this._burst(0.8, 180, 1.2, v, 'bandpass', 120); }
+  roll() { this._tone(120, 'sine', 0.25, 0.12, 80, 0.2); this._burst(0.2, 400, 1, 0.12, 'lowpass', 160); }
   beep(f = 880) { this._tone(f, 'square', 0.07, 0.03, null, 0.1); }
 }
 

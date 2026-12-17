@@ -29,7 +29,7 @@ If it stutters, open Settings and switch Quality to Low. Auto mode drops to Low 
 | 02 | Ant | The Colony | Laying a scent trail the others follow | Trail | playable |
 | 03 | Frog | The Marsh | Leaping | Leap | playable |
 | 04 | Lizard | The Dunes | Climbing and hiding in plain sight | Camouflage | playable |
-| 05 | Armadillo | The Scrub | Digging and rolling up | Shell | |
+| 05 | Armadillo | The Scrub | Digging and rolling up | Shell | playable |
 | 06 | Sea turtle | The Beach | Sensing the magnetic field | Bearing | |
 | 07 | Owl | The Night Wood | Silent flight | Hearing | |
 | 08 | Rat | The Granary | Remembering the way | Memory | |
@@ -62,7 +62,7 @@ assets/models/    creature models
 
 - Sea creatures, the three mechs, the people in the drawing office and everyone in the city are by [Quaternius](https://quaternius.com)
   (Ultimate Sea Creatures, Animated Mech Pack, Modular Men and Women), all CC0.
-- Leafcutter ant, lizard, capuchin, tamarin, the tree frog and its neighbours, the tiger heron, the catfish, the water snake and the dragonflies from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
+- Leafcutter ant, lizard, capuchin, tamarin, the tree frog and its neighbours, the tiger heron, the catfish, the water snake, the dragonflies, the three-banded armadillo and the maned wolf from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
   by kayquer, CC0. They ship unrigged; `src/core/rig.js` builds a skeleton for them when the level loads.
 - [three.js](https://threejs.org), MIT licence.
 - The city's walls, shutters, signs and palms, the colony's soil, leaves and bark, and the marsh's water, lily pads and willow, are painted or modelled in code when the level loads; there are no texture files.

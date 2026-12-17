@@ -283,13 +283,13 @@ setInterval(() => {
 }, 300);
 
 // ---------- fail and retry ----------
-function fail(text) {
+function fail(text, title) {
   if (!level || level.state === 'fail') return;
   level.state = 'fail';
   input.enabled = false;
   document.exitPointerLock?.();
   audio.hurt();
-  $('fail-title').textContent = ['Eaten', 'Gone', 'Caught'][Math.random() * 3 | 0];
+  $('fail-title').textContent = title || ['Eaten', 'Gone', 'Caught'][Math.random() * 3 | 0];
   $('fail-text').textContent = text || '';
   setTimeout(() => ui.show('fail'), 500);
 }

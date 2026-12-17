@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+- Form 05, the Scrub: you are a three-banded armadillo. In the morning you sniff with Q, a ring rolls out over the
+  ground and nearby grubs give off a trail of scent; hold F to dig them up, then break into a termite mound and eat
+  while the soldiers bite.
+- Dry season brings a fire line on the wind. The grass and ground burn cell by cell and leave black ash behind. Hold C
+  to dig in and let the flames pass over you while your air lasts. The wind turns twice before you reach the creek.
+- At dusk a maned wolf hunts each ridge by nose. Hold Space to curl into a ball just before it lands; curl late and it
+  bites. Turn it away twice and it gives up. A ball rolls downhill on its own.
+- Fail screens now say what happened (burned, caught, starved) instead of picking a word at random.
+
 ## 0.9.0
 - Form 03, the Marsh: you are a tree frog. Hold Space to crouch and aim, and a dotted arc shows where you'll come down.
   At dawn you visit six water lilies across the pond and reach the willow, with a catfish under the deep water and a

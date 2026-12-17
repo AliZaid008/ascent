@@ -11,6 +11,7 @@ const MODELS = {
   ant: { name: 'sauva_preta' },
   frog: { name: 'perereca_macaco_granulosa' },
   lizard: { name: 'calango_vanzoi' },
+  armadillo: { name: 'tatu_bola' },
   monkey: { name: 'macaco_prego' },
   dolphin: { name: 'Dolphin', rotY: Math.PI / 2 },
 };

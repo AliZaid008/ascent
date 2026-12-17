@@ -10,7 +10,7 @@ export const LADDER = [
     text: 'Born in water, grown on land. Leap lily to lily, catch flies mid-air and lead the chorus at dusk.' },
   { id: 'lizard', name: 'Lizard', place: 'The Dunes', move: 'Camouflage', gift: 'Camouflage', load: L('./levels/dunes.js', 'Dunes'),
     text: 'Out of the water and into the heat. Climb sun-baked rock, keep your body warm enough to move, and vanish against the stone when the hawk circles.' },
-  { id: 'armadillo', name: 'Armadillo', place: 'The Scrub', move: 'Dig and roll', gift: 'Shell',
+  { id: 'armadillo', name: 'Armadillo', place: 'The Scrub', move: 'Dig and roll', gift: 'Shell', load: L('./levels/scrub.js', 'Scrub'),
     text: 'Dig for grubs under dry scrub, tunnel out of a fire line and roll into a ball when something bigger comes sniffing.' },
   { id: 'turtle', name: 'Sea Turtle', place: 'The Beach', move: 'Sense the field', gift: 'Bearing',
     text: 'Hatch under the sand, run the beach to the surf before the gulls, then cross open ocean by feeling the earth itself.' },
