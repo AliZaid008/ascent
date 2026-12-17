@@ -71,7 +71,7 @@ export function addBacklight(mat, uniforms, strength = 0.8) {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 vd = normalize(-vViewPosition);
           float f = pow(clamp(dot(-vd, uSunV), 0.0, 1.0), 3.0);
-          float rim = pow(1.0 - abs(dot(normalize(normal), vd)), 2.0);
+          float rim = pow(max(1.0 - abs(dot(normalize(normal), vd)), 0.0), 2.0);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 1.05, 0.7) * (f * 1.6 + rim * f * 1.2) * uBackK * ${strength.toFixed(2)}; }`);
   };
   { const pk = mat.customProgramCacheKey.bind(mat); mat.customProgramCacheKey = () => pk() + '|back' + strength; }

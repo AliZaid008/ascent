@@ -173,7 +173,9 @@ export class Bursts {
       transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, fog: false,
       uniforms: { uMap: { value: glowTexture() } },
       vertexShader: `attribute float aLife, aSize; attribute vec3 aCol; varying float vA; varying vec3 vC;
-        void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vA = aLife; vC = aCol; gl_PointSize = aSize * 300.0 / -mv.z * (0.4 + aLife * 0.6); gl_Position = projectionMatrix * mv; }`,
+        void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); float d = -mv.z;
+          // a particle that drifts up against the lens would fill the screen, so it fades out and its size is capped
+          vA = aLife * smoothstep(0.35, 1.8, d); vC = aCol; gl_PointSize = min(aSize * 300.0 / max(d, 0.05) * (0.4 + aLife * 0.6), 120.0); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `uniform sampler2D uMap; varying float vA; varying vec3 vC; void main(){ float a = texture2D(uMap, gl_PointCoord).a * vA; gl_FragColor = vec4(vC * a, a); }`,
     });
     this.points = new THREE.Points(g, this.mat);

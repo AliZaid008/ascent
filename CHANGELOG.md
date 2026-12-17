@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.5
+- The Reef, the Current: big white blocks sometimes filled the canyon ahead of you. A shader on the bubble rings
+  could produce invalid colour values, which the glow pass spread into squares. The same fault is fixed in four
+  other glowing materials (jellyfish, the deep sea, the colony, the foundry screens). The rings also fade with
+  distance now, so a line of them reads as rings rather than one bright patch.
+- Bubbles and sparks that drift right up against the camera fade out instead of covering the screen.
+
 ## 0.17.4
 - The Beach, the Surf: the shallows were one sheet of white foam and the chapter opened on a near-white screen. The
   swash is now a band that runs up the sand and slides back, with clear green water behind it.

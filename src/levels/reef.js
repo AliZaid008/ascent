@@ -250,8 +250,9 @@ export class Reef extends Level {
     const ringMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
       uniforms: { uTime: shared.uTime },
-      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.0); float s = 0.6 + 0.4*sin(vUv.x*60.0 + uTime*4.0); vec3 c = vec3(0.85, 1.0, 0.95) * f * s; gl_FragColor = vec4(c, f*0.9); }`,
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying float vD; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+      // rings further down the canyon line up behind each other, so they fade with distance or they stack into one white blot
+      fragmentShader: `uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying float vD; void main(){ float f = pow(clamp(1.0 - abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.5); float s = 0.6 + 0.4*sin(vUv.x*60.0 + uTime*4.0); float k = smoothstep(60.0, 12.0, vD) * 0.8; vec3 c = vec3(0.75, 0.95, 0.9) * f * s * k; gl_FragColor = vec4(c, f*0.9); }`,
     });
     for (let i = 0; i < 12; i++) {
       const t = 0.08 + i * 0.072;
@@ -295,7 +296,7 @@ export class Reef extends Level {
         }`,
       fragmentShader: `#include <fog_pars_fragment>
         uniform vec3 uC; varying vec3 vN; varying vec3 vV; varying float vY;
-        void main(){ float f = pow(1.0 - abs(dot(normalize(vN), vV)), 1.6); float a = vY < -0.05 ? 0.35 : (0.15 + f*0.8);
+        void main(){ float f = pow(max(1.0 - abs(dot(normalize(vN), normalize(vV))), 0.0), 1.6); float a = vY < -0.05 ? 0.35 : (0.15 + f*0.8);
           vec3 c = uC * (0.4 + f*1.6) + vec3(1.0,0.9,0.95)*f*0.4; gl_FragColor = vec4(c*a, a);
           #include <fog_fragment>
         }`,

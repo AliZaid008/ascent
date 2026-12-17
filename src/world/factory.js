@@ -269,7 +269,7 @@ export function hologram(mat) {
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed,1.0)).xyz; vNv = normalize(normalMatrix * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime, uFade; varying vec3 vWp; varying vec3 vNv;')
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
-        float rim = pow(1.0 - abs(vNv.z), 2.0);
+        float rim = pow(max(1.0 - abs(vNv.z), 0.0), 2.0);
         float scan = 0.6 + 0.4 * sin(vWp.y * 60.0 - uTime * 4.0);
         float flick = 0.9 + 0.1 * sin(uTime * 23.0) * sin(uTime * 7.0);
         vec3 c = vec3(1.0, 0.68, 0.32) * (0.12 + rim * 1.4) * scan * flick;
