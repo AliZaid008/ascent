@@ -24,7 +24,7 @@ export const LADDER = [
     text: 'Swing through the rainforest roof with real momentum, crack nuts with stones and use sticks to reach what your hands cannot.' },
   { id: 'jaguar', name: 'Jaguar', place: 'The Flooded Forest', move: 'Stalk', gift: 'Patience', load: L('./levels/flooded.js', 'Flooded'),
     text: 'The forest floods for half the year. Swim, stalk from the shadows and wait for the one moment that counts.' },
-  { id: 'dog', name: 'Bush Dog', place: 'The Pack', move: 'Pack call', gift: 'Pack',
+  { id: 'dog', name: 'Bush Dog', place: 'The Pack', move: 'Pack call', gift: 'Pack', load: L('./levels/pack.js', 'Pack'),
     text: 'Hunt as one. Read your pack, call the plays, and share every kill with the pups back at the den.' },
   { id: 'parrot', name: 'Macaw', place: 'The Cliffs', move: 'Voice', gift: 'Voice',
     text: 'Fly with the flock, find the clay cliffs, crack the hardest nuts in the forest and learn the calls that keep everyone alive.' },

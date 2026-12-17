@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0
+- Form 12, the Pack: you are a bush dog in the cerrado, a small dog that only hunts in packs. A storm has scattered
+  the family through grass taller than you are. Whistle with E and listen: each dog answers from its own side, and
+  the grass shivers where it is standing. Find all four and lead them home to the den.
+- Cavies graze on three short-grass clearings, each a few jumps from a burrow. Look at a burrow and press E to send
+  a dog to sit on it, spread the pack wide with Q, then come in from the grass. The dogs chase anything that runs
+  past them. Six cavies feed the den.
+- At dusk a puma comes for the pups, from a different side each time. Alone you lose. Rally the pack with E and stand
+  in front of it together until it loses its nerve. A dog left on its own near it gets hurt.
+
 ## 0.15.0
 - Form 11, the Flooded Forest: you are a jaguar in the Amazon at high water, when the forest floor is a lake for
   half the year. Marsh deer wade out to graze on the floating meadows. Hold Q to stalk, keep to the shade, and freeze

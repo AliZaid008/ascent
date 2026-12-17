@@ -285,6 +285,19 @@ class Audio {
       this._burst(0.5, 420 + Math.random() * 80, 2.2, 0.08 * v, 'bandpass', 300, null, d);
     }
   }
+  // bush dogs keep in touch in tall grass with thin rising squeaks
+  dogWhistle(pan = 0, v = 1, f = 2300) {
+    if (!this.ctx) return;
+    const d = this._pan(pan);
+    this._tone(f, 'sine', 0.16, 0.05 * v, f * 1.35, 0.5, 0, d);
+    this._tone(f * 1.02, 'sine', 0.14, 0.04 * v, f * 1.5, 0.5, 0.2, d);
+  }
+  yip(pan = 0, v = 1) {
+    if (!this.ctx) return;
+    const d = this._pan(pan), f = 900 + Math.random() * 300;
+    this._tone(f, 'sawtooth', 0.08, 0.025 * v, f * 0.6, 0.3, 0, d);
+    this._burst(0.07, 1500, 1.2, 0.06 * v, 'bandpass', 900, d);
+  }
   // peccaries clacking their teeth
   clack() { if (!this.ctx) return; for (let i = 0; i < 4 + (Math.random() * 4 | 0); i++) this._burst(0.025, 2600 + Math.random() * 900, 2, 0.11, 'bandpass', null, null, i * (0.06 + Math.random() * 0.03)); }
   growl(v = 0.12) { this._tone(70, 'sawtooth', 0.9, v * 0.4, 58, 0.3); this._burst(0.8, 180, 1.2, v, 'bandpass', 120); }

@@ -36,7 +36,7 @@ If it stutters, open Settings and switch Quality to Low. Auto mode drops to Low 
 | 09 | Otter | The River | Diving with the family | Family | playable |
 | 10 | Monkey | The Canopy | Swinging and using tools | Tools | playable |
 | 11 | Jaguar | The Flooded Forest | Stalking | Patience | playable |
-| 12 | Bush dog | The Pack | Calling the pack | Pack | |
+| 12 | Bush dog | The Pack | Calling the pack | Pack | playable |
 | 13 | Macaw | The Cliffs | Voice | Voice | |
 | 14 | Dolphin | The Deep | Finding the way by echo | Echo | playable |
 | 15 | Robot | The Foundry | Hacking and logic | Logic | playable |
@@ -62,7 +62,7 @@ assets/models/    creature models
 
 - Sea creatures, the three mechs, the people in the drawing office and everyone in the city are by [Quaternius](https://quaternius.com)
   (Ultimate Sea Creatures, Animated Mech Pack, Modular Men and Women), all CC0.
-- Leafcutter ant, lizard, capuchin, tamarin, the tree frog and its neighbours, the tiger heron, the catfish, the water snake, the dragonflies, the three-banded armadillo, the maned wolf, the green turtle, the royal tern, the ghost crab, the spectacled owl, the white-winged cotinga (the crows in the wood), the hoary fox, the field mouse (also the rat you play in the granary), the giant otter, three river fish (piracanjuba, pirapitinga and acará) and a second lizard that stands in, darkened and stretched, for the black caiman and the spectacled caiman, the jaguar, the marsh deer, the white-lipped peccary, the lowland tapir and the howler monkey from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
+- Leafcutter ant, lizard, capuchin, tamarin, the tree frog and its neighbours, the tiger heron, the catfish, the water snake, the dragonflies, the three-banded armadillo, the maned wolf, the green turtle, the royal tern, the ghost crab, the spectacled owl, the white-winged cotinga (the crows in the wood), the hoary fox, the field mouse (also the rat you play in the granary), the giant otter, three river fish (piracanjuba, pirapitinga and acará) and a second lizard that stands in, darkened and stretched, for the black caiman and the spectacled caiman, the jaguar, the marsh deer, the white-lipped peccary, the lowland tapir, the howler monkey, the bush dog, the preá (the cavies of the bush dog level) and the puma from the [Threatened Brazilian Fauna Low Poly Kit](https://github.com/kayquer/kit-fauna-ameacada-lowpoly)
   by kayquer, CC0. They ship unrigged; `src/core/rig.js` builds a skeleton for them when the level loads.
 - [three.js](https://threejs.org), MIT licence.
 - The city's walls, shutters, signs and palms, the colony's soil, leaves and bark, the marsh's water, lily pads and willow, the beach's surf, sargassum and jellyfish, the wood's oaks, spruces, snow, night sky and the owl's wings, the granary's planks, sacks, hay, traps and grain, and the river's black water, logs, water lettuce, gill net and den, are painted or modelled in code when the level loads; there are no texture files.
