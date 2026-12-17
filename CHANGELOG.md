@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.8
+- The Cliffs, Voice: the fallen blocks at the foot of the clay bank were big enough to hide half the flock from the
+  watch branch. They are smaller now, and the whole lick is in view.
+
 ## 0.17.7
 - The Dunes, the Mesa: the sunset chapter was one flat orange from sand to sky. The cliffs now show bedding,
   with bands of pale sandstone and dark mudstone between the red, the shadows lean cool, and the evening colour is

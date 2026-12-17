@@ -266,7 +266,7 @@ export class Cliffs extends Level {
       const blockM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, color: '#e8b080' });
       this.cover = [];
       for (let i = 0; i < 6; i++) {
-        const z = LICK.z + (i - 2.5) * 2.3 + (R() - 0.5), x = wallX(z, 1, 2.2) - 0.6 - R() * 0.8, sc = 1.3 + R() * 0.9;
+        const z = LICK.z + (i - 2.5) * 2.3 + (R() - 0.5), x = wallX(z, 1, 2.2) - 0.6 - R() * 0.8, sc = 0.75 + R() * 0.55;
         const m = new THREE.Mesh(rockGeometry(31 + i * 5, hi ? 3 : 2), blockM);
         m.position.set(x, H(x, z) + sc * 0.25, z); m.scale.set(sc, sc * (1.1 + R() * 0.5), sc * 1.2); m.rotation.y = R() * 6;
         m.castShadow = hi; m.receiveShadow = true; S.add(m);
